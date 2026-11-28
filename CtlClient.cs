@@ -107,7 +107,7 @@ public sealed class CtlClient
                 "pets" => CatalogNames.Get("pet_names",parts[0],"Kibo "+parts[0]),
                 "gear" => CatalogNames.Get("gear_names",parts[1].StartsWith("config ",StringComparison.Ordinal)?parts[1][7..]:parts[0],"Equipment "+parts[0]),
                 "soul" or "souls" => CatalogNames.Get("soul_names",parts[0],"Anima "+parts[0]),
-                "genes" => "Gene " + parts[0],
+                "genes" => "Nature " + parts[0],
                 _ => parts[0],
             };
             var imageGroup = category switch { "hero" or "heroes" => "hero", "pet" or "pets" => "pet", "gear" => "gear", "soul" or "souls" => "soul", _ => "" };

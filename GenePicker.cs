@@ -36,7 +36,7 @@ static class InnateCatalog
 
 static class GeneCatalog
 {
-    public static readonly GeneOption Clear=new(0,"Clear gene slot","Clears only the last occupied gene slot.",0,0);
+    public static readonly GeneOption Clear=new(0,"Clear Nature slot","Clears only the last occupied Nature slot.",0,0);
     public static readonly IReadOnlyList<GeneOption> Entries=Load();
     static IReadOnlyList<GeneOption> Load()
     {
@@ -52,7 +52,7 @@ static class GeneCatalog
 
 sealed class GenePicker : Panel
 {
-    readonly Pill button=new("Choose a gene");
+    readonly Pill button=new("Choose a Nature");
     readonly Func<List<GeneOption>>? innates;
     readonly string noun;
     GeneOption selected=GeneCatalog.Clear;
@@ -64,21 +64,21 @@ sealed class GenePicker : Panel
     public static GenePicker ForInnates(Func<List<GeneOption>> options)=>new(options);
     GenePicker(Func<List<GeneOption>>? innateOptions)
     {
-        innates=innateOptions;noun=innates==null?"gene":"Innate";
+        innates=innateOptions;noun=innates==null?"Nature":"Innate Nature";
         DoubleBuffered=true;SetStyle(ControlStyles.ResizeRedraw,true);
         BackColor=Ui.Surface;Controls.Add(button);button.Dock=DockStyle.Fill;
         button.Click+=(_,_)=>Choose();Reset();
     }
     /// Starts over from the species default when the selected Kibo changes.
-    public void Reset(){if(innates!=null)selected=innates().FirstOrDefault()??new(0,"No Innate for this Kibo","",0,0);UpdateText();}
-    void UpdateText(){button.Text=selected.ToString();button.AccessibleName=(innates==null?"Gene: ":"Innate: ")+selected.Name;button.AccessibleDescription=selected.Effect;}
+    public void Reset(){if(innates!=null)selected=innates().FirstOrDefault()??new(0,"No Innate Nature for this Kibo","",0,0);UpdateText();}
+    void UpdateText(){button.Text=selected.ToString();button.AccessibleName=(innates==null?"Nature: ":"Innate Nature: ")+selected.Name;button.AccessibleDescription=selected.Effect;}
     List<GeneOption> Search(string query)=>innates==null?GeneCatalog.Search(query):innates().Where(g=>$"{g.Name} {g.Id} {g.Effect}".Contains(query,StringComparison.CurrentCultureIgnoreCase)).ToList();
     void Choose()
     {
         if(innates!=null&&innates().Count==0){Reset();return;}
         var scale=Ui.Scale(this);int Px(float x)=>(int)Math.Round(x*scale);
-        using var dialog=new Form{Text=innates==null?"Select Gene":"Select Innate",BackColor=Ui.Bg,ForeColor=Ui.Text,StartPosition=FormStartPosition.CenterParent,ClientSize=new(Px(820),Px(600)),MinimumSize=new(Px(620),Px(440)),AutoScaleMode=AutoScaleMode.None};
-        var search=new Input(innates==null?"Search genes by name, ID or effect":"Search this Kibo's Innates by name, ID or effect");
+        using var dialog=new Form{Text=innates==null?"Select Nature":"Select Innate Nature",BackColor=Ui.Bg,ForeColor=Ui.Text,StartPosition=FormStartPosition.CenterParent,ClientSize=new(Px(820),Px(600)),MinimumSize=new(Px(620),Px(440)),AutoScaleMode=AutoScaleMode.None};
+        var search=new Input(innates==null?"Search Natures by name, ID or effect":"Search this Kibo's Innate Natures by name, ID or effect");
         var list=new ListBox{BackColor=Ui.Surface,ForeColor=Ui.Text,BorderStyle=BorderStyle.None,DrawMode=DrawMode.OwnerDrawFixed,ItemHeight=Px(62),IntegralHeight=false};
         var detail=new TextBox{Multiline=true,ReadOnly=true,BorderStyle=BorderStyle.None,BackColor=Ui.Field,ForeColor=Ui.Text,ScrollBars=ScrollBars.Vertical};
         var choose=new Pill("Select "+noun,true);var count=Ui.Label("",12);var cancel=new Pill("Cancel");
@@ -109,7 +109,7 @@ sealed class GenePicker : Panel
             list.BeginUpdate();list.Items.Clear();list.Items.AddRange(Search(search.Box.Text.Trim()).Cast<object>().ToArray());
             list.SelectedItem=list.Items.Cast<GeneOption>().FirstOrDefault(x=>x.Id==selected.Id);
             if(list.SelectedIndex<0&&list.Items.Count>0)list.SelectedIndex=0;
-            list.EndUpdate();count.Text=$"{list.Items.Count} entries · "+(innates==null?"official gene catalog":"Innates this species can have");choose.Enabled=list.SelectedItem!=null;
+            list.EndUpdate();count.Text=$"{list.Items.Count} entries · "+(innates==null?"official Nature catalog":"Innate Natures this species can have");choose.Enabled=list.SelectedItem!=null;
         }
         list.DrawItem+=(_,e)=>
         {

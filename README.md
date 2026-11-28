@@ -20,27 +20,27 @@ existing CTL wrapper; the running server validates and applies edits to
 per-command backup saves, or write directly to your save. Offline commands use
 the same active save through Azurepro's CTL editor.
 
-Characters, Talent, Runes, Star Blessing, skill levels, unlocking, gear, Anima,
-Kibo grades/bond/aptitudes/genes/Star Soul and world difficulty are supported.
+Characters (Ascension, Starbless, Tuning, skill levels), unlocking, gear, Anima,
+Kibo Aptitude/bond/Potential/Nature/Star Soul and World Difficulty are supported.
 Inspect and Catalog show official limits. Azurepro remains the authority for
-all prerequisites and caps. Changing the current map's world level requires
+all prerequisites and caps. Changing the current map's World Difficulty requires
 leaving combat/campaigns and reloads that scene.
 
 In **Kibo**, select **Add missing Kibos** and apply it to the chosen player
 account. It adds one level 100 Kibo per missing configuration supported by
-Azurepro, with SSS grade for graded species. Existing Kibos keep their
+Azurepro, with SSS Aptitude where the species has one. Existing Kibos keep their
 progression, and repeat runs skip owned configurations. This action requires an
 Azurepro build with the `pet add-missing max` command.
 
-For **Set gene**, choose one of the seven gene slots and open the gene picker to
-search the official JP gene catalog by name, effect or ID. **Clear gene slot**
+For **Set Nature**, choose one of the seven Nature slots and open the Nature picker to
+search the official JP Nature catalog by name, effect or ID. **Clear Nature slot**
 clears the last occupied slot when the server's placement rules allow it. Names
 and descriptions come from the official JP tables and the Azur English patch
 translations.
 
-For **Set Innate**, select a Kibo and open the Innate picker. It lists only the
-Innates that Kibo's species can have, plus **Species default**. The Innate sits
-in front of the seven gene slots and is set per Kibo. This action requires an
+For **Set Innate Nature**, select a Kibo and open the Innate Nature picker. It lists only the
+Innate Natures that Kibo's species can have, plus **Species default**. It sits
+in front of the seven Nature slots and is set per Kibo. This action requires an
 Azurepro build with the `pet set GUID innate` command.
 
 Choose the checkout root or its `server` folder. Accounts are discovered by
@@ -84,9 +84,9 @@ temporary directory and start a loopback-only server. Your active save is never
 used. They verify checksum/account parsing, command templates, offline output,
 live edits, official limit rejection, menu-refresh ordering and persistence.
 
-Display names and Innates come from official JP revision 3273853, translated
+Display names and Innate Natures come from official JP revision 3273853, translated
 through the Azur English patch's own catalog so they match what the patched game
-shows. Untranslated names retain their Japanese text. `scripts/export-names.py`
+shows. System terms (Ascension, Starbless, Tuning, Fusion, Aptitude, Potential, Nature) follow the same patch. Untranslated names retain their Japanese text. `scripts/export-names.py`
 regenerates `names.json` and `innates.json`. Names never grant
 availability; the connected server's filtered owned list/catalog determines
 which entries appear.
@@ -95,10 +95,10 @@ Actions are always-visible buttons. The compact editor fits their fields and
 Apply without scrolling. Selecting an entry uses the already-loaded list;
 only Inspect requests its detailed CTL output.
 
-Characters includes **4★ C6 · 5★ C0**: set all owned four-star characters to
-Star Blessing 6 and five-star characters to Star Blessing 0. Anima includes
-**4★ R5 · 5★ R1**: set all owned four-star Anima to refinement 5 and five-star
-Anima to refinement 1. Select the preset, then Apply; no individual selection
+Characters includes **4★ T6 · 5★ T0**: set all owned four-star characters to
+Tuning 6 and five-star characters to Tuning 0. Anima includes
+**4★ F5 · 5★ F1**: set all owned four-star Anima to Fusion 5 and five-star
+Anima to Fusion 1. Select the preset, then Apply; no individual selection
 is needed. These change duplicate progression only, leave other rarities
 unchanged and require the matching Azurepro `rarity-preset` CTL commands.
 
