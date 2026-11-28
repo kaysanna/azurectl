@@ -27,6 +27,15 @@ static class Commands
         else natures.Add(nature);
         return ["pet","set",command[2],"genes",natures.Count==0?"none":string.Join(',',natures)];
     }
+    /// The command Apply actually sends: Set Nature becomes the Kibo's whole loadout, everything else is unchanged.
+    public static async Task<string[]> ResolveAsync(CtlClient client,uint player,string[] command)
+    {
+        if(!IsSetNature(command))return command;
+        var current=await client.RunAsync(player,["pet","inspect",command[2]]);
+        if(!current.Success)throw new IOException(current.Error.Length>0?current.Error:current.Output);
+        if(!Regex.IsMatch(current.Output,@"gene slot \d+: \d+"))throw new IOException("Could not read this Kibo's Natures; nothing was changed.");
+        return NatureLoadout(command,current.Output);
+    }
 
     static Arg N(string key,string label,string initial)=>new(key,label,initial);
     static Arg C(string key,string label,string initial,params string[] values)=>new(key,label,initial,values);

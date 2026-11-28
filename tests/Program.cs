@@ -98,6 +98,32 @@ var ownedResult=await ctl.RunAsync(2,["pet","list"]);
 Check(ownedResult.Success,"owned Kibo list available");
 var originalPets=CtlClient.ParseList("pet",ownedResult.Output);
 var missingCount=petsCatalog.Select(p=>p.ImageKey).Except(originalPets.Select(p=>p.ImageKey)).Count();
+var natureKibo=originalPets.First(p=>p.ImageKey=="pet/500057").Id;
+async Task<string> Natures()
+{
+    var shown=await ctl.RunAsync(2,["pet","inspect",natureKibo]);Check(shown.Success,"Kibo inspect for Natures");
+    return string.Join(',',System.Text.RegularExpressions.Regex.Matches(shown.Output,@"gene slot \d+: (\d+)").Select(m=>m.Groups[1].Value).Where(v=>v!="0"));
+}
+async Task<string> SetNature(string slot,string nature)
+{
+    var sent=await Commands.ResolveAsync(ctl,2,Commands.Sections.Single(s=>s.Category=="pet").Operations.Single(o=>o.Name=="Set Nature").Expand(natureKibo,new Dictionary<string,string>{["slot"]=slot,["gene"]=nature}));
+    var answer=await ctl.RunAsync(2,sent);Check(answer.Success,"Set Nature applies: "+string.Join(' ',sent)+" "+answer.Error+answer.Output);
+    return await Natures();
+}
+Check((await ctl.RunAsync(2,["pet","set",natureKibo,"genes","533006,533002,533035"])).Success&&await Natures()=="533006,533002,533035","Nature fixture loadout");
+Check(await SetNature("2","533072")=="533006,533072,533035","Set Nature replaces a filled middle slot on the server");
+Check(await SetNature("1","0")=="533072,533035","Clear Nature slot moves later Natures up on the server");
+Check(await SetNature("7","533002")=="533072,533035,533002","Set Nature in an empty slot appends on the server");
+Check(await SetNature("3","533003")=="533072,533035,533003","Set Nature changes the last slot's rarity on the server");
+async Task<bool> SetInnate(string innate,string shown)
+{
+    var answer=await ctl.RunAsync(2,Commands.Sections.Single(s=>s.Category=="pet").Operations.Single(o=>o.Name=="Set Innate Nature").Expand(natureKibo,new Dictionary<string,string>{["innate"]=innate}));
+    var after=await ctl.RunAsync(2,["pet","inspect",natureKibo]);
+    return answer.Success&&after.Output.Contains("innate "+shown);
+}
+Check(await SetInnate("532056","532056")&&await SetInnate("532058","532058"),"Innate Nature rarity switches on the server");
+Check(await SetInnate("default","532067")&&await Natures()=="533072,533035,533003","Innate default restores the species Innate and keeps Natures");
+Check(!(await ctl.RunAsync(2,["pet","set",natureKibo,"innate","999999"])).Success,"Innate from another species is rejected");
 
 var probe=new TcpListener(IPAddress.Loopback,0);probe.Start();var port=((IPEndPoint)probe.LocalEndpoint).Port;probe.Stop();
 var info=new ProcessStartInfo(exe){WorkingDirectory=stage,UseShellExecute=false,CreateNoWindow=true,RedirectStandardError=true,RedirectStandardOutput=true};
@@ -124,6 +150,8 @@ try
     Check(ownedAfter.Success&&petsAfter.Count==originalPets.Count+missingCount&&petsCatalog.All(p=>petsAfter.Any(o=>o.ImageKey==p.ImageKey))&&originalPets.All(petsAfter.Contains),"Kibo library includes every supported configuration and preserves owned rows");
     var addedAgain=await Run(addKibosCommand);
     Check(addedAgain.Result.Success&&addedAgain.Result.Output=="Added 0 Kibo.","repeating the Kibo batch is a no-op");
+    Check(ctl.IsLive&&await SetNature("2","533006")=="533072,533006,533003","live Set Nature replaces a filled slot");
+    Check(await SetInnate("532057","532057"),"live Innate Nature rarity switch");
     Check((await Run(["hero","set","107002","talent","1"])).Result.Success,"live talent edit");
     var level=await Run(["hero","set","107002","level","60"]);Check(level.Result.Success,"live level edit");
     Check(level.Pushes.Contains(10006)&&level.Pushes.LastIndexOf(5008)>level.Pushes.LastIndexOf(10006),"same-command menu repaint order");
