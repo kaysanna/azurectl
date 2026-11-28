@@ -10,6 +10,7 @@ sealed record GeneOption(uint Id,string Name,string Effect,uint FruitId,int Rari
 /// Innates (pet_dna talentDnaType 1) each Kibo species can have, as Azurepro accepts them.
 static class InnateCatalog
 {
+    public const string DefaultPrefix="Species default · ";
     sealed record Species(uint Default,uint[] Listed);
     sealed record Innate(string Name,string Effect,int Rarity);
     sealed record Data(Dictionary<string,Species> Species,Dictionary<string,Innate> Innates);
@@ -30,7 +31,7 @@ static class InnateCatalog
     {
         if(species is not{} id||!Catalog.Species.TryGetValue(id.ToString(),out var row))return [];
         var fallback=Option(row.Default);
-        return [new(0,$"Species default · {fallback.Name}",fallback.Effect,0,fallback.Rarity),..row.Listed.Select(Option).OrderByDescending(x=>x.Rarity).ThenBy(x=>x.Name,StringComparer.CurrentCultureIgnoreCase)];
+        return [new(0,DefaultPrefix+fallback.Name,fallback.Effect,0,fallback.Rarity),..row.Listed.Select(Option).OrderByDescending(x=>x.Rarity).ThenBy(x=>x.Name,StringComparer.CurrentCultureIgnoreCase)];
     }
 }
 
@@ -56,6 +57,34 @@ sealed class GenePicker : Panel
     readonly Func<List<GeneOption>>? innates;
     readonly string noun;
     GeneOption selected=GeneCatalog.Clear;
+    bool syncingRarity;
+    /// Normal/Superior/Outstanding of the chosen Nature; switching it picks the same Nature at that rarity.
+    public Choice Rarity { get; }=new(){Enabled=false};
+    static int Split(string name)=>name.LastIndexOf(" - ",StringComparison.Ordinal);
+    static string Family(string name)=>Split(name) is var i&&i>=0?name[..i]:name;
+    static string Tier(string name)=>Split(name) is var i&&i>=0?name[(i+3)..]:"";
+    /// The real Nature behind the selection; the species default stands for its own Innate.
+    string BaseName=>innates!=null&&selected.Id==0&&selected.Name.StartsWith(InnateCatalog.DefaultPrefix,StringComparison.Ordinal)?selected.Name[InnateCatalog.DefaultPrefix.Length..]:selected.Name;
+    List<GeneOption> Siblings()
+    {
+        var name=BaseName;if(Tier(name).Length==0)return [];
+        IEnumerable<GeneOption> pool=innates!=null?innates():GeneCatalog.Entries;
+        return pool.Where(g=>g.Id!=0&&Tier(g.Name).Length>0&&Family(g.Name)==Family(name)).OrderBy(g=>g.Rarity).ToList();
+    }
+    void SyncRarity()
+    {
+        var tiers=Siblings().Select(g=>Tier(g.Name)).ToList();var current=Tier(BaseName);
+        syncingRarity=true;Rarity.Items.Clear();
+        if(tiers.Count==0)Rarity.Items.Add(selected.Id==0&&innates==null?"—":current.Length>0?current:"Fixed");else Rarity.Items.AddRange(tiers);
+        Rarity.SelectedIndex=-1;Rarity.SelectedIndex=Math.Max(0,Rarity.Items.IndexOf(current));syncingRarity=false;
+        Rarity.Enabled=tiers.Count>1;Rarity.AccessibleDescription=Rarity.Enabled?"Switches to the same "+noun+" at another rarity.":"";Rarity.Invalidate();
+    }
+    void ChangeRarity()
+    {
+        if(syncingRarity||Rarity.SelectedItem is not string tier)return;
+        if(Siblings().FirstOrDefault(g=>Tier(g.Name)==tier) is not{} next||next.Id==selected.Id)return;
+        selected=next;UpdateText();SelectedIndexChanged?.Invoke(this,EventArgs.Empty);
+    }
     /// The CTL value: a gene or Innate ID, or "default" for the species' default Innate.
     public string SelectedId=>innates!=null&&selected.Id==0?"default":selected.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
     public event EventHandler? SelectedIndexChanged;
@@ -67,11 +96,11 @@ sealed class GenePicker : Panel
         innates=innateOptions;noun=innates==null?"Nature":"Innate Nature";
         DoubleBuffered=true;SetStyle(ControlStyles.ResizeRedraw,true);
         BackColor=Ui.Surface;Controls.Add(button);button.Dock=DockStyle.Fill;
-        button.Click+=(_,_)=>Choose();Reset();
+        button.Click+=(_,_)=>Choose();Rarity.SelectedIndexChanged+=(_,_)=>ChangeRarity();Reset();
     }
     /// Starts over from the species default when the selected Kibo changes.
     public void Reset(){if(innates!=null)selected=innates().FirstOrDefault()??new(0,"No Innate Nature for this Kibo","",0,0);UpdateText();}
-    void UpdateText(){button.Text=selected.ToString();button.AccessibleName=(innates==null?"Nature: ":"Innate Nature: ")+selected.Name;button.AccessibleDescription=selected.Effect;}
+    void UpdateText(){button.Text=selected.ToString();button.AccessibleName=(innates==null?"Nature: ":"Innate Nature: ")+selected.Name;button.AccessibleDescription=selected.Effect;SyncRarity();}
     List<GeneOption> Search(string query)=>innates==null?GeneCatalog.Search(query):innates().Where(g=>$"{g.Name} {g.Id} {g.Effect}".Contains(query,StringComparison.CurrentCultureIgnoreCase)).ToList();
     void Choose()
     {

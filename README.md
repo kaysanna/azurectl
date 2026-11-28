@@ -34,13 +34,16 @@ Azurepro build with the `pet add-missing max` command.
 
 For **Set Nature**, choose one of the seven Nature slots and open the Nature picker to
 search the official JP Nature catalog by name, effect or ID. **Clear Nature slot**
-clears the last occupied slot when the server's placement rules allow it. Names
+clears the last occupied slot when the server's placement rules allow it. The
+**Rarity** field next to the picker switches the chosen Nature between Normal,
+Superior and Outstanding. Names
 and descriptions come from the official JP tables and the Azur English patch
 translations.
 
 For **Set Innate Nature**, select a Kibo and open the Innate Nature picker. It lists only the
 Innate Natures that Kibo's species can have, plus **Species default**. It sits
-in front of the seven Nature slots and is set per Kibo. This action requires an
+in front of the seven Nature slots and is set per Kibo. **Rarity** works the same
+way; Innate Natures with a single rarity keep it fixed. This action requires an
 Azurepro build with the `pet set GUID innate` command.
 
 Choose the checkout root or its `server` folder. Accounts are discovered by

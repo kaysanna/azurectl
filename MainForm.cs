@@ -274,6 +274,12 @@ sealed class MainForm : Form
             else {var field=new Input();field.Box.Text=arg.Default;field.Box.TextChanged+=(_,_)=>UpdatePreview();input=field;}
             input.AccessibleName=arg.Label;if(input is Input edit)edit.Box.AccessibleName=arg.Label;
             fields.Add((arg,input,label));editorBody.Controls.Add(label);editorBody.Controls.Add(input);ApplyFonts(label);ApplyFonts(input);
+            if(input is GenePicker picker)
+            {
+                // Rarity only steers the picker; it is not a CTL argument.
+                var rarityLabel=Ui.Label("RARITY",11);picker.Rarity.AccessibleName=arg.Key=="innate"?"Innate Nature rarity":"Nature rarity";
+                fields.Add((new Arg("~rarity","RARITY",""),picker.Rarity,rarityLabel));editorBody.Controls.Add(rarityLabel);editorBody.Controls.Add(picker.Rarity);ApplyFonts(rarityLabel);ApplyFonts(picker.Rarity);
+            }
         }
         manualLabel.Visible=manualId.Visible=!AddingMissingKibos;
         result.Text="";
@@ -284,7 +290,7 @@ sealed class MainForm : Form
     {
         var op=SelectedOperation??throw new InvalidOperationException("Choose an action.");
         var id=manualId.Box.Text.Trim();if(op.NeedsSelection&&(!ulong.TryParse(id,out var parsedId)||parsedId==0))throw new InvalidOperationException("Select an entry or enter its numeric ID.");
-        var values=fields.ToDictionary(x=>x.Arg.Key,x=>x.Input is GenePicker gene?gene.SelectedId:x.Input is Choice choice?choice.SelectedItem?.ToString()??"":((Input)x.Input).Box.Text.Trim());
+        var values=fields.Where(x=>!x.Arg.Key.StartsWith('~')).ToDictionary(x=>x.Arg.Key,x=>x.Input is GenePicker gene?gene.SelectedId:x.Input is Choice choice?choice.SelectedItem?.ToString()??"":((Input)x.Input).Box.Text.Trim());
         foreach(var value in values.Values)if(value.Length==0||value.Any(char.IsWhiteSpace))throw new InvalidOperationException("Complete all action fields with a single value.");
         return op.Expand(id,values);
     }
