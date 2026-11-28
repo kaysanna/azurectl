@@ -33,8 +33,10 @@ progression, and repeat runs skip owned configurations. This action requires an
 Azurepro build with the `pet add-missing max` command.
 
 For **Set Nature**, choose one of the seven Nature slots and open the Nature picker to
-search the official JP Nature catalog by name, effect or ID. **Clear Nature slot**
-clears the last occupied slot when the server's placement rules allow it. The
+search the official JP Nature catalog by name, effect or ID. A filled slot is
+replaced; an empty slot adds the Nature after the last one. **Clear Nature slot**
+removes that slot's Nature and moves later ones up. AzureCTL reads the Kibo's
+Natures and sends the whole set with `pet set GUID genes`. The
 **Rarity** field next to the picker switches the chosen Nature between Normal,
 Superior and Outstanding. Names
 and descriptions come from the official JP tables and the Azur English patch

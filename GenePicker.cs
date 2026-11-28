@@ -37,7 +37,7 @@ static class InnateCatalog
 
 static class GeneCatalog
 {
-    public static readonly GeneOption Clear=new(0,"Clear Nature slot","Clears only the last occupied Nature slot.",0,0);
+    public static readonly GeneOption Clear=new(0,"Clear Nature slot","Removes this slot's Nature. Later Natures move up one slot.",0,0);
     public static readonly IReadOnlyList<GeneOption> Entries=Load();
     static IReadOnlyList<GeneOption> Load()
     {

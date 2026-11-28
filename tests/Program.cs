@@ -16,6 +16,12 @@ foreach(var category in new[]{"hero","soul"})
 }
 var addKibos=Commands.Sections.Single(s=>s.Category=="pet").Operations.Single(o=>Commands.IsAddMissingKibos(o.Template));
 var addKibosCommand=addKibos.Expand("",new Dictionary<string,string>());
+var natureInspect="  innate 532057\n  gene slot 1: 533002\n  gene slot 2: 533005\n";
+Check(Commands.IsSetNature(["pet","set","500057","gene","1","533003"])&&!Commands.IsSetNature(["pet","set","500057","genes","none"]),"Set Nature is recognised");
+Check(string.Join(' ',Commands.NatureLoadout(["pet","set","500057","gene","1","533003"],natureInspect))=="pet set 500057 genes 533003,533005","Nature rarity replaces a filled slot");
+Check(string.Join(' ',Commands.NatureLoadout(["pet","set","500057","gene","7","533010"],natureInspect))=="pet set 500057 genes 533002,533005,533010","Nature in an empty slot is added after the last");
+Check(string.Join(' ',Commands.NatureLoadout(["pet","set","500057","gene","1","0"],natureInspect))=="pet set 500057 genes 533005","Clearing a slot moves later Natures up");
+Check(string.Join(' ',Commands.NatureLoadout(["pet","set","500057","gene","1","0"],"  gene slot 1: 533002\n"))=="pet set 500057 genes none","Clearing the only Nature sends none");
 Check(addKibos.Name=="Add missing Kibos"&&!addKibos.NeedsSelection&&addKibos.Fields.Length==0,"Kibo batch action needs only a player account");
 Check(Commands.IsAddMissingKibos(addKibosCommand)&&!CtlReadTransport.IsReadOnly(addKibosCommand),"Kibo batch action uses mutation transport");
 Check(addKibosCommand.SequenceEqual(new[]{"pet","add-missing","max"}),"Kibo batch explicitly requests the max grant");

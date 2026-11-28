@@ -388,6 +388,12 @@ sealed class MainForm : Form
         SetBusy(true,"Applying "+SelectedOperation!.Name.ToLowerInvariant()+"…");
         try
         {
+            if(Commands.IsSetNature(command))
+            {
+                var current=await client.RunAsync(Player,["pet","inspect",command[2]]);
+                if(!current.Success)throw new IOException(current.Error.Length>0?current.Error:current.Output);
+                command=Commands.NatureLoadout(command,current.Output);
+            }
             var answer=await client.RunAsync(Player,command);Record(command,answer);
             if(!answer.Success)throw new IOException(CtlClient.ActionError(command,answer));
             Report(answer.Output.Length>0?answer.Output:"Updated the active save.",true);

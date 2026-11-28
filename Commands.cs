@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace AzureCTL;
 
 sealed record Arg(string Key, string Label, string Default, string[]? Choices=null);
@@ -11,6 +13,20 @@ sealed record Section(string Name,string Subtitle,string Category,Operation[] Op
 static class Commands
 {
     public static bool IsAddMissingKibos(IReadOnlyList<string> command)=>command is ["pet","add-missing","max"];
+    /// Set Nature edits one slot, but the server's single-slot command only fills the next open slot. AzureCTL
+    /// reads the Kibo's Natures first and sends the whole loadout with "genes" instead.
+    public static bool IsSetNature(IReadOnlyList<string> command)=>command is ["pet","set",_,"gene",_,_];
+    /// The "genes" command for a Set Nature edit, given the Kibo's "pet inspect" output.
+    public static string[] NatureLoadout(IReadOnlyList<string> command,string inspect)
+    {
+        var current=new SortedDictionary<int,string>();
+        foreach(Match m in Regex.Matches(inspect,@"gene slot (\d+): (\d+)"))if(m.Groups[2].Value!="0")current[int.Parse(m.Groups[1].Value)]=m.Groups[2].Value;
+        var natures=current.Values.ToList();var slot=int.Parse(command[4]);var nature=command[5];
+        if(nature=="0"){if(slot>natures.Count)throw new InvalidOperationException($"Nature slot {slot} is already empty.");natures.RemoveAt(slot-1);}
+        else if(slot<=natures.Count)natures[slot-1]=nature;
+        else natures.Add(nature);
+        return ["pet","set",command[2],"genes",natures.Count==0?"none":string.Join(',',natures)];
+    }
 
     static Arg N(string key,string label,string initial)=>new(key,label,initial);
     static Arg C(string key,string label,string initial,params string[] values)=>new(key,label,initial,values);
@@ -66,7 +82,7 @@ static class Commands
             Op("Set Aptitude","pet set {id} grade {value}","Uses the species' official Aptitude tiers; species without Aptitude keep none.",C("value","APTITUDE","SSS","F","E","D","C","B","A","S","SS","SSS")),
             Op("Set bond","pet set {id} bond {value}","Sets the owned Kibo's bond level.",N("value","BOND LEVEL · 1–10","10")),
             Op("Set Potential","pet set {id} aptitude {stat} {value}","Official Potential levels only. IDs: 1 ATK, 3 DEF, 5 HP, 7 CRIT, 229 Mastery, 230 Break.",C("stat","POTENTIAL STAT","1","1","3","5","7","229","230"),N("value","POTENTIAL LEVEL · 1–9","9")),
-            Op("Set Nature","pet set {id} gene {slot} {gene}","Choose a Nature by name, effect or ID, then its rarity. You can clear the last occupied slot.",C("slot","NATURE SLOT","1","1","2","3","4","5","6","7"),N("gene","SELECT NATURE","0")),
+            Op("Set Nature","pet set {id} gene {slot} {gene}","Choose a slot, a Nature and its rarity. A filled slot is replaced; an empty slot adds the Nature after the last one.",C("slot","NATURE SLOT","1","1","2","3","4","5","6","7"),N("gene","SELECT NATURE","0")),
             Op("Set Innate Nature","pet set {id} innate {innate}","Choose one of this species' Innate Natures or its default, then its rarity. It sits in front of the seven Nature slots.",N("innate","SELECT INNATE NATURE","default")),
             Op("Set Star Soul","pet set {id} starsoul {stage} {node}","Inspect lists this species' authored Star Soul stages and nodes. Skills follow the selected node.",N("stage","STAR SOUL STAGE","1"),N("node","NODE","1")),
             Op("Add missing Kibos","pet add-missing max","Adds one Level 100 Kibo per missing configuration, with SSS Aptitude where applicable. Already owned Kibos keep their progression.") with {NeedsSelection=false},
