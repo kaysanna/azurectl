@@ -80,7 +80,14 @@ sealed class MainForm : Form
         search.Box.TextChanged+=(_,_)=>Filter();
         players.SelectedIndexChanged+=async(_,_)=>{if(!initializing&&!busy){await LoadLibrary();if(client!=null)_ = WarmLibraries(client,Player,cacheEpoch);}};
         library.SelectionChanged+=item=>{manualId.Box.Text=item.Id;UpdateSelected();};
-        manualId.Box.TextChanged+=(_,_)=>{foreach(var field in fields)if(field.Arg.Key=="innate"&&field.Input is GenePicker innate)innate.Reset();UpdateSelected();UpdatePreview();};
+        // Only a different species changes which Innate Natures apply; refreshing the same Kibo after Apply keeps the choice.
+        uint? innateSpecies=null;
+        manualId.Box.TextChanged+=(_,_)=>
+        {
+            var species=InnateCatalog.SpeciesOf(manualId.Box.Text.Trim());
+            if(species!=null&&species!=innateSpecies){innateSpecies=species;foreach(var field in fields)if(field.Arg.Key=="innate"&&field.Input is GenePicker innate)innate.Reset();}
+            UpdateSelected();UpdatePreview();
+        };
         operation.SelectedIndexChanged+=(_,_)=>BuildFields();
         apply.Click+=async(_,_)=>await Apply();
         inspect.Click+=async(_,_)=>await InspectSelected();
