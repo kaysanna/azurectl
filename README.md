@@ -32,10 +32,16 @@ Azurepro, with SSS grade for graded species. Existing Kibos keep their
 progression, and repeat runs skip owned configurations. This action requires an
 Azurepro build with the `pet add-missing max` command.
 
-For **Set gene**, choose a slot and open the gene picker to search the official
-JP gene catalog by name, effect or ID. **Clear gene slot** clears the last occupied
-slot when the server's placement rules allow it. Names and descriptions come
-from the official JP tables and the Azur English patch translations.
+For **Set gene**, choose one of the seven gene slots and open the gene picker to
+search the official JP gene catalog by name, effect or ID. **Clear gene slot**
+clears the last occupied slot when the server's placement rules allow it. Names
+and descriptions come from the official JP tables and the Azur English patch
+translations.
+
+For **Set Innate**, select a Kibo and open the Innate picker. It lists only the
+Innates that Kibo's species can have, plus **Species default**. The Innate sits
+in front of the seven gene slots and is set per Kibo. This action requires an
+Azurepro build with the `pet set GUID innate` command.
 
 Choose the checkout root or its `server` folder. Accounts are discovered by
 reading and verifying the active save's checksum; save mutation is delegated
@@ -78,8 +84,10 @@ temporary directory and start a loopback-only server. Your active save is never
 used. They verify checksum/account parsing, command templates, offline output,
 live edits, official limit rejection, menu-refresh ordering and persistence.
 
-Display names come from official JP revision 3075915, matched exactly against
-the existing English patch and term database. Untranslated names retain their Japanese text. Names never grant
+Display names and Innates come from official JP revision 3273853, translated
+through the Azur English patch's own catalog so they match what the patched game
+shows. Untranslated names retain their Japanese text. `scripts/export-names.py`
+regenerates `names.json` and `innates.json`. Names never grant
 availability; the connected server's filtered owned list/catalog determines
 which entries appear.
 

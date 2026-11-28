@@ -4,7 +4,34 @@ namespace AzureCTL;
 
 sealed record GeneOption(uint Id,string Name,string Effect,uint FruitId,int Rarity)
 {
-    public override string ToString()=>$"{Name} · {Id}";
+    public override string ToString()=>Id==0?Name:$"{Name} · {Id}";
+}
+
+/// Innates (pet_dna talentDnaType 1) each Kibo species can have, as Azurepro accepts them.
+static class InnateCatalog
+{
+    sealed record Species(uint Default,uint[] Listed);
+    sealed record Innate(string Name,string Effect,int Rarity);
+    sealed record Data(Dictionary<string,Species> Species,Dictionary<string,Innate> Innates);
+    static readonly Data Catalog=Load();
+    static Data Load()
+    {
+        using var stream=typeof(InnateCatalog).Assembly.GetManifestResourceStream("AzureCTL.Innates.json")??throw new InvalidDataException("The official Innate catalog is missing.");
+        var data=JsonSerializer.Deserialize<Data>(stream,new JsonSerializerOptions{PropertyNameCaseInsensitive=true});
+        if(data?.Species is not{Count:>0}||data.Innates is not{Count:>0}||data.Species.Values.Any(s=>s.Listed.Length==0||!s.Listed.Contains(s.Default)||s.Listed.Any(i=>!data.Innates.ContainsKey(i.ToString()))))
+            throw new InvalidDataException("The official Innate catalog is invalid.");
+        return data;
+    }
+    static GeneOption Option(uint id){var innate=Catalog.Innates[id.ToString()];return new(id,innate.Name,innate.Effect,0,innate.Rarity);}
+    /// Kibo GUIDs keep the species configuration in their low 32 bits.
+    public static uint? SpeciesOf(string guid)=>ulong.TryParse(guid,out var value)&&value!=0?(uint)(value&0xffffffff):null;
+    /// "Species default" first, then the species' own Innates by tier; empty when it has none.
+    public static List<GeneOption> Options(uint? species)
+    {
+        if(species is not{} id||!Catalog.Species.TryGetValue(id.ToString(),out var row))return [];
+        var fallback=Option(row.Default);
+        return [new(0,$"Species default · {fallback.Name}",fallback.Effect,0,fallback.Rarity),..row.Listed.Select(Option).OrderByDescending(x=>x.Rarity).ThenBy(x=>x.Name,StringComparer.CurrentCultureIgnoreCase)];
+    }
 }
 
 static class GeneCatalog
@@ -26,24 +53,35 @@ static class GeneCatalog
 sealed class GenePicker : Panel
 {
     readonly Pill button=new("Choose a gene");
+    readonly Func<List<GeneOption>>? innates;
+    readonly string noun;
     GeneOption selected=GeneCatalog.Clear;
-    public string SelectedId=>selected.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    /// The CTL value: a gene or Innate ID, or "default" for the species' default Innate.
+    public string SelectedId=>innates!=null&&selected.Id==0?"default":selected.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
     public event EventHandler? SelectedIndexChanged;
-    public GenePicker()
+    public GenePicker():this(null){}
+    /// An Innate picker offering only the current Kibo species' Innates.
+    public static GenePicker ForInnates(Func<List<GeneOption>> options)=>new(options);
+    GenePicker(Func<List<GeneOption>>? innateOptions)
     {
+        innates=innateOptions;noun=innates==null?"gene":"Innate";
         DoubleBuffered=true;SetStyle(ControlStyles.ResizeRedraw,true);
         BackColor=Ui.Surface;Controls.Add(button);button.Dock=DockStyle.Fill;
-        button.Click+=(_,_)=>Choose();UpdateText();
+        button.Click+=(_,_)=>Choose();Reset();
     }
-    void UpdateText(){button.Text=selected.ToString();button.AccessibleName="Gene: "+selected.Name;button.AccessibleDescription=selected.Effect;}
+    /// Starts over from the species default when the selected Kibo changes.
+    public void Reset(){if(innates!=null)selected=innates().FirstOrDefault()??new(0,"No Innate for this Kibo","",0,0);UpdateText();}
+    void UpdateText(){button.Text=selected.ToString();button.AccessibleName=(innates==null?"Gene: ":"Innate: ")+selected.Name;button.AccessibleDescription=selected.Effect;}
+    List<GeneOption> Search(string query)=>innates==null?GeneCatalog.Search(query):innates().Where(g=>$"{g.Name} {g.Id} {g.Effect}".Contains(query,StringComparison.CurrentCultureIgnoreCase)).ToList();
     void Choose()
     {
+        if(innates!=null&&innates().Count==0){Reset();return;}
         var scale=Ui.Scale(this);int Px(float x)=>(int)Math.Round(x*scale);
-        using var dialog=new Form{Text="Select Gene",BackColor=Ui.Bg,ForeColor=Ui.Text,StartPosition=FormStartPosition.CenterParent,ClientSize=new(Px(820),Px(600)),MinimumSize=new(Px(620),Px(440)),AutoScaleMode=AutoScaleMode.None};
-        var search=new Input("Search genes by name, ID or effect");
+        using var dialog=new Form{Text=innates==null?"Select Gene":"Select Innate",BackColor=Ui.Bg,ForeColor=Ui.Text,StartPosition=FormStartPosition.CenterParent,ClientSize=new(Px(820),Px(600)),MinimumSize=new(Px(620),Px(440)),AutoScaleMode=AutoScaleMode.None};
+        var search=new Input(innates==null?"Search genes by name, ID or effect":"Search this Kibo's Innates by name, ID or effect");
         var list=new ListBox{BackColor=Ui.Surface,ForeColor=Ui.Text,BorderStyle=BorderStyle.None,DrawMode=DrawMode.OwnerDrawFixed,ItemHeight=Px(62),IntegralHeight=false};
         var detail=new TextBox{Multiline=true,ReadOnly=true,BorderStyle=BorderStyle.None,BackColor=Ui.Field,ForeColor=Ui.Text,ScrollBars=ScrollBars.Vertical};
-        var choose=new Pill("Select gene",true);var count=Ui.Label("",12);var cancel=new Pill("Cancel");
+        var choose=new Pill("Select "+noun,true);var count=Ui.Label("",12);var cancel=new Pill("Cancel");
         dialog.Controls.AddRange([search,list,detail,count,choose,cancel]);
         var fonts=new Dictionary<(int Size,bool Bold),Font>();
         Font ScaledFont(float size,bool bold=false)
@@ -68,10 +106,10 @@ sealed class GenePicker : Panel
         }
         void Filter()
         {
-            list.BeginUpdate();list.Items.Clear();list.Items.AddRange(GeneCatalog.Search(search.Box.Text.Trim()).Cast<object>().ToArray());
+            list.BeginUpdate();list.Items.Clear();list.Items.AddRange(Search(search.Box.Text.Trim()).Cast<object>().ToArray());
             list.SelectedItem=list.Items.Cast<GeneOption>().FirstOrDefault(x=>x.Id==selected.Id);
             if(list.SelectedIndex<0&&list.Items.Count>0)list.SelectedIndex=0;
-            list.EndUpdate();count.Text=$"{list.Items.Count} entries · official gene catalog";choose.Enabled=list.SelectedItem!=null;
+            list.EndUpdate();count.Text=$"{list.Items.Count} entries · "+(innates==null?"official gene catalog":"Innates this species can have");choose.Enabled=list.SelectedItem!=null;
         }
         list.DrawItem+=(_,e)=>
         {
@@ -80,7 +118,7 @@ sealed class GenePicker : Panel
             Ui.TextIn(e.Graphics,gene.ToString(),list.Font,active?Ui.Accent:Ui.Text,new(e.Bounds.X+Px(12),e.Bounds.Y+Px(3),e.Bounds.Width-Px(24),Px(27)));
             Ui.TextIn(e.Graphics,gene.Effect,detail.Font,Ui.Dim,new(e.Bounds.X+Px(12),e.Bounds.Y+Px(30),e.Bounds.Width-Px(24),Px(26)));
         };
-        list.SelectedIndexChanged+=(_,_)=>{choose.Enabled=list.SelectedItem!=null;detail.Text=list.SelectedItem is GeneOption g?$"{g.Name} · ID {g.Id}\r\n{g.Effect}"+(g.Id==0?"":$"\r\nFruit {g.FruitId} · Rarity {g.Rarity}"):"";};
+        list.SelectedIndexChanged+=(_,_)=>{choose.Enabled=list.SelectedItem!=null;detail.Text=list.SelectedItem is GeneOption g?(g.Id==0?g.Name:$"{g.Name} · ID {g.Id}")+$"\r\n{g.Effect}"+(g.FruitId!=0?$"\r\nFruit {g.FruitId} · Rarity {g.Rarity}":g.Rarity!=0?$"\r\nRarity {g.Rarity}":""):"";};
         void Pick(){if(list.SelectedItem is not GeneOption gene)return;selected=gene;UpdateText();SelectedIndexChanged?.Invoke(this,EventArgs.Empty);dialog.DialogResult=DialogResult.OK;dialog.Close();}
         choose.Click+=(_,_)=>Pick();list.DoubleClick+=(_,_)=>Pick();cancel.Click+=(_,_)=>dialog.Close();
         list.KeyDown+=(_,e)=>{if(e.KeyCode==Keys.Enter){e.SuppressKeyPress=true;Pick();}};

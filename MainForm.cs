@@ -80,7 +80,7 @@ sealed class MainForm : Form
         search.Box.TextChanged+=(_,_)=>Filter();
         players.SelectedIndexChanged+=async(_,_)=>{if(!initializing&&!busy){await LoadLibrary();if(client!=null)_ = WarmLibraries(client,Player,cacheEpoch);}};
         library.SelectionChanged+=item=>{manualId.Box.Text=item.Id;UpdateSelected();};
-        manualId.Box.TextChanged+=(_,_)=>{UpdateSelected();UpdatePreview();};
+        manualId.Box.TextChanged+=(_,_)=>{foreach(var field in fields)if(field.Arg.Key=="innate"&&field.Input is GenePicker innate)innate.Reset();UpdateSelected();UpdatePreview();};
         operation.SelectedIndexChanged+=(_,_)=>BuildFields();
         apply.Click+=async(_,_)=>await Apply();
         inspect.Click+=async(_,_)=>await InspectSelected();
@@ -269,6 +269,7 @@ sealed class MainForm : Form
         {
             var label=Ui.Label(arg.Label,11);Control input;
             if(Section.Category=="pet"&&arg.Key=="gene"){var choice=new GenePicker();choice.SelectedIndexChanged+=(_,_)=>UpdatePreview();input=choice;}
+            else if(Section.Category=="pet"&&arg.Key=="innate"){var choice=GenePicker.ForInnates(()=>InnateCatalog.Options(InnateCatalog.SpeciesOf(manualId.Box.Text.Trim())));choice.SelectedIndexChanged+=(_,_)=>UpdatePreview();input=choice;}
             else if(arg.Choices is{} choices){var choice=new Choice();choice.Items.AddRange(choices);choice.SelectedItem=arg.Default;choice.SelectedIndexChanged+=(_,_)=>UpdatePreview();input=choice;}
             else {var field=new Input();field.Box.Text=arg.Default;field.Box.TextChanged+=(_,_)=>UpdatePreview();input=field;}
             input.AccessibleName=arg.Label;if(input is Input edit)edit.Box.AccessibleName=arg.Label;
