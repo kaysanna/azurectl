@@ -1,0 +1,30 @@
+[package]
+name = "azurectl"
+version = "0.2.0"
+description = "Admin controls for Azur Promilia's official JP Azurepro server"
+authors = ["AzureCTL contributors"]
+license = "AGPL-3.0-only"
+edition = "2021"
+
+[lib]
+name = "azurectl_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = "2"
+sha2 = "0.10"
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Threading"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

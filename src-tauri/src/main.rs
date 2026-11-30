@@ -1,0 +1,11 @@
+// Prevents an additional console window on Windows in release.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    // A staged copy of this EXE started with --apply-update replaces AzureCTL and exits.
+    if azurectl_lib::apply_update_from_args(&args) {
+        return;
+    }
+    azurectl_lib::run()
+}
