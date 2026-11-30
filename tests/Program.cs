@@ -14,7 +14,17 @@ foreach(var category in new[]{"hero","soul"})
     Check(!preset.NeedsSelection&&preset.Fields.Length==0,"batch preset requires no individual selection");
     Check(!CtlReadTransport.IsReadOnly(preset.Expand("",new Dictionary<string,string>())),"batch preset uses mutation transport");
 }
-var addKibos=Commands.Sections.Single(s=>s.Category=="pet").Operations.Single(o=>Commands.IsAddMissingKibos(o.Template));
+var kiboActions=Commands.Sections.Single(s=>s.Category=="pet").Operations;
+var addKibos=kiboActions.Single(o=>o.Name=="Add missing Kibos");
+var fullMissing=kiboActions.Single(o=>o.Name=="Add missing · full max");
+var maxKibos=kiboActions.Single(o=>o.Name=="Max all Kibos");
+var addCopy=kiboActions.Single(o=>o.Name=="Add Kibo copy");
+var removeKibo=kiboActions.Single(o=>o.Name=="Remove Kibo");
+Check(kiboActions.Single(o=>o.Name=="Set Nature").Fields.Single(f=>f.Key=="slot").Choices!.SequenceEqual(Enumerable.Range(1,7).Select(n=>n.ToString())),"exactly seven ordinary Nature slots");
+Check(addCopy.Expand("4295467512",new Dictionary<string,string>()).SequenceEqual(new[]{"pet","add","500216","--max"}),"adding a copy strips the instance serial");
+Check(removeKibo.Expand("4295467512",new Dictionary<string,string>{{"heir","none"}}).SequenceEqual(new[]{"pet","remove","4295467512"}),"removal preserves the full GUID and omits an absent heir");
+Check(removeKibo.Expand("4295467512",new Dictionary<string,string>{{"heir","8590434808"}}).Last()=="8590434808","heir preserves full GUID");
+Check(!fullMissing.NeedsSelection&&!maxKibos.NeedsSelection&&Commands.IsAddMissingKibos(fullMissing.Template),"collection actions require no Kibo selection");
 var addKibosCommand=addKibos.Expand("",new Dictionary<string,string>());
 var natureInspect="  innate 532057\n  gene slot 1: 533002\n  gene slot 2: 533005\n";
 Check(Commands.IsSetNature(["pet","set","500057","gene","1","533003"])&&!Commands.IsSetNature(["pet","set","500057","genes","none"]),"Set Nature is recognised");
@@ -152,6 +162,16 @@ try
     Check(addedAgain.Result.Success&&addedAgain.Result.Output=="Added 0 Kibo.","repeating the Kibo batch is a no-op");
     Check(ctl.IsLive&&await SetNature("2","533006")=="533072,533006,533003","live Set Nature replaces a filled slot");
     Check(await SetInnate("532057","532057"),"live Innate Nature rarity switch");
+    var copyResult=await Run(addCopy.Expand("4295467353",new Dictionary<string,string>())); // species 500057
+    Check(copyResult.Result.Success,"add a maxed Kibo copy live");
+    var copyId=System.Text.RegularExpressions.Regex.Match(copyResult.Result.Output,@"Added Kibo (\d+)").Groups[1].Value;
+    Check(ulong.Parse(copyId)>uint.MaxValue,"new copy has an owned instance GUID");
+    var copied=await ctl.RunAsync(2,["pet","inspect",copyId]);
+    Check(copied.Success&&copied.Output.Contains("level 100"),"copy is max level");
+    Check((await Run(removeKibo.Expand(copyId,new Dictionary<string,string>{{"heir","none"}}))).Result.Success,"remove copy live");
+    Check(!(await ctl.RunAsync(2,["pet","list"])).Output.Split('\n').Any(line=>line.StartsWith(copyId+"\t")),"removed copy leaves the live library");
+    Check((await Run(fullMissing.Expand("",new Dictionary<string,string>()))).Result.Success,"full-progression missing grant is supported");
+    Check((await Run(maxKibos.Expand("",new Dictionary<string,string>()))).Result.Success,"max all owned Kibos is supported");
     Check((await Run(["hero","set","107002","talent","1"])).Result.Success,"live talent edit");
     var level=await Run(["hero","set","107002","level","60"]);Check(level.Result.Success,"live level edit");
     Check(level.Pushes.Contains(10006)&&level.Pushes.LastIndexOf(5008)>level.Pushes.LastIndexOf(10006),"same-command menu repaint order");

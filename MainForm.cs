@@ -8,7 +8,7 @@ namespace AzureCTL;
 
 sealed class MainForm : Form
 {
-    const int MinimumWidth=1040, MinimumHeight=740, InitialWidth=1420, InitialHeight=940;
+    const int MinimumWidth=1040, MinimumHeight=860, InitialWidth=1420, InitialHeight=940;
     readonly BufferedPanel sidebar=new(){BackColor=Ui.Sidebar};
     readonly Label brand=Ui.Label("AzureCTL",25,true,Ui.Text),tag=Ui.Label("AZUR PROMILIA",11),heading=Ui.Label("Characters",29,true,Ui.Text),subtitle=Ui.Label("Manage your selected player from one workspace.",14);
     readonly Label rootLabel=Ui.Label("AZUREPRO FOLDER",11),libraryLabel=Ui.Label("CHARACTER LIBRARY",11),status=Ui.Label("Choose an Azurepro folder to connect.",12),mode=Ui.Label("NOT CONNECTED",11,true);
@@ -45,7 +45,7 @@ sealed class MainForm : Form
     string SettingsPath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"AzureCTL","settings.json");
     Section Section=>Commands.Sections[page];
     Operation? SelectedOperation=>operation.SelectedItem;
-    bool AddingMissingKibos=>SelectedOperation is{} op&&Commands.IsAddMissingKibos(op.Template);
+    bool AddingMissingKibos=>Section.Category=="pet"&&SelectedOperation is{NeedsSelection:false};
     uint Player=>players.SelectedItem is PlayerChoice selected?selected.Id:0;
     float DpiScale=>DeviceDpi/96f;
     public float LayoutScale { get; private set; }=1f;
@@ -391,6 +391,10 @@ sealed class MainForm : Form
         if(client==null||busy||loadingLibrary)return;
         string[] command;try{command=CurrentCommand();}catch(Exception ex){Report(ex.Message,false);return;}
         if(command.Length>1&&command[0]=="gear"&&command[1]=="remove"&&MessageBox.Show(this,"Remove equipment "+manualId.Box.Text+" from the current save?","Remove equipment",MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)return;
+        if(command is ["pet","remove",_,..]&&MessageBox.Show(this,
+            "Remove Kibo "+command[2]+" and its progression from the current save?\n\n"+
+            (command.Length==4?"Heir "+command[3]+" will take its character and roulette assignments. ":"Character and roulette assignments will be cleared. ")+
+            "Duel slots will be cleared. If mounted, you will dismount.","Remove Kibo",MessageBoxButtons.YesNo,MessageBoxIcon.Warning)!=DialogResult.Yes)return;
         var addMissingKibos=Commands.IsAddMissingKibos(command);
         SetBusy(true,"Applying "+SelectedOperation!.Name.ToLowerInvariant()+"…");
         try

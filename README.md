@@ -32,6 +32,15 @@ Azurepro, with SSS Aptitude where the species has one. Existing Kibos keep their
 progression, and repeat runs skip owned configurations. This action requires an
 Azurepro build with the `pet add-missing max` command.
 
+**Add missing · full max** also maximizes Potential, bond and supported Star Soul
+for newly added Kibos. **Max all Kibos** maximizes supported progression on the
+owned collection while preserving Natures, Innates and assignments. **Add Kibo
+copy** adds a fully maxed copy of the selected species under a new inventory ID.
+**Remove Kibo** removes the selected copy after confirmation. Enter an owned,
+unassigned heir ID to transfer its character and roulette assignments, or keep
+`none`. Duel slots clear and an actively removed mount dismounts. These controls
+require the current Azurepro server (live removal fixes in `400f428` or newer).
+
 For **Set Nature**, choose one of the seven Nature slots and open the Nature picker to
 search the official JP Nature catalog by name, effect or ID. A filled slot is
 replaced; an empty slot adds the Nature after the last one. **Clear Nature slot**

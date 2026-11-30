@@ -38,7 +38,7 @@ static class Checks
                     pt.GetMethod("SelectAction",Private)!.Invoke(picker,new object[]{action});Invoke("LayoutEditor");
                     var body=Control("editorBody");
                     Check(Control("operation").Bottom<=body.Height,"Actions are clipped");
-                    Check(Control("note").Bottom<=body.Height,"Action fields/help are clipped");
+                    Check(Control("note").Bottom<=body.Height,$"Action fields/help are clipped: page {page}, action {action}, size {size}, bottom {Control("note").Bottom}, body {body.Height}");
                     foreach(var name in new[]{"apply","inspect","catalog"})
                     {var c=Control(name);Check(c.Left>=0&&c.Right<=c.Parent!.Width&&c.Bottom<=c.Parent.Height,"Footer buttons overlap or clip");}
                     cases++;

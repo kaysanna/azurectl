@@ -6,13 +6,21 @@ sealed record Arg(string Key, string Label, string Default, string[]? Choices=nu
 sealed record Operation(string Name, string[] Template, Arg[] Fields, string Description="", bool NeedsSelection=true)
 {
     public override string ToString()=>Name;
-    public string[] Expand(string selected,IReadOnlyDictionary<string,string> values)=>Template.Select(t=>t=="{id}"?selected:t.StartsWith('{')?values[t[1..^1]]:t).ToArray();
+    public string[] Expand(string selected,IReadOnlyDictionary<string,string> values)
+    {
+        var command=Template.Select(t=>t=="{id}"?selected:t.StartsWith('{')?values[t[1..^1]]:t).ToArray();
+        // Adding a copy uses the selected instance's species, never its serial.
+        if(command is ["pet","add",_,..])command[2]=((uint)(ulong.Parse(command[2],System.Globalization.CultureInfo.InvariantCulture)&0xffffffff)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        if(command is ["pet","remove",_,"none"])return command[..3];
+        if(command is ["pet","remove",_,var heir]&&(!ulong.TryParse(heir,out var guid)||guid==0))throw new InvalidOperationException("Choose an owned heir ID, or enter none.");
+        return command;
+    }
 }
 sealed record Section(string Name,string Subtitle,string Category,Operation[] Operations);
 
 static class Commands
 {
-    public static bool IsAddMissingKibos(IReadOnlyList<string> command)=>command is ["pet","add-missing","max"];
+    public static bool IsAddMissingKibos(IReadOnlyList<string> command)=>command is ["pet","add-missing","max" or "--max"];
     /// Set Nature edits one slot, but the server's single-slot command only fills the next open slot. AzureCTL
     /// reads the Kibo's Natures first and sends the whole loadout with "genes" instead.
     public static bool IsSetNature(IReadOnlyList<string> command)=>command is ["pet","set",_,"gene",_,_];
@@ -95,6 +103,10 @@ static class Commands
             Op("Set Innate Nature","pet set {id} innate {innate}","Choose one of this species' Innate Natures or its default, then its rarity. It sits in front of the seven Nature slots.",N("innate","SELECT INNATE NATURE","default")),
             Op("Set Star Soul","pet set {id} starsoul {stage} {node}","Inspect lists this species' authored Star Soul stages and nodes. Skills follow the selected node.",N("stage","STAR SOUL STAGE","1"),N("node","NODE","1")),
             Op("Add missing Kibos","pet add-missing max","Adds one Level 100 Kibo per missing configuration, with SSS Aptitude where applicable. Already owned Kibos keep their progression.") with {NeedsSelection=false},
+            Op("Add missing · full max","pet add-missing --max","Adds all missing supported species with maximum level, Aptitude, Potential, bond and supported Star Soul. Existing Kibos are kept.") with {NeedsSelection=false},
+            Op("Max all Kibos","pet max-all","Maxes supported progression for all owned Kibos within official limits. Natures, Innates and assignments are preserved.") with {NeedsSelection=false},
+            Op("Add Kibo copy","pet add {id} --max","Adds a fully maxed copy of the selected Kibo's species with its own inventory ID. The original is kept."),
+            Op("Remove Kibo","pet remove {id} {heir}","Removes this Kibo and its progression. An optional free heir takes its character and roulette assignments. Duel slots clear; removing the active mount dismounts.",N("heir","HEIR KIBO ID · OR none","none")),
         ]),
         new("World","Official World Difficulty settings.","world",
         [Op("Set World Difficulty","world difficulty set {map} {value}","Changing the current map's World Difficulty reloads that scene. Leave combat and campaigns first.",C("map","MAP","100","100","101"),C("value","WORLD DIFFICULTY","1","1","2","3","4","5","6","7")) with {NeedsSelection=false}]),
