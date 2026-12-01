@@ -57,6 +57,7 @@ const mock: typeof real = {
   run: async (_root, _player, args) => {
     await wait(120);
     const key = args.join(' ');
+    if (args[0] === 'loadout') return {ok:true, output:args[1] === 'preview' ? 'Preview mode: sample loadout ready. No save is connected in the browser preview.' : 'Browser preview only. No save was changed.', error:'', via:'live'};
     if (mockLists[key] !== undefined) return { ok: true, output: mockLists[key], error: '', via: 'live' };
     if (args[1] === 'inspect') return { ok: true, output: args[0] === 'pet' ? `Kibo ${args[2]}, config 500056, level 100, evolution rank 1, bond 1\ngene slot 1: 533001\ngene slot 2: 0` : `${args[0]} ${args[2]}\nlevel: 100`, error: '', via: 'live' };
     if (args[0] === 'catalog') return { ok: true, output: '533001\tAgile - Normal\n533004\tFearless - Normal', error: '', via: 'reader' };

@@ -288,6 +288,7 @@ fn run_process(mut cmd: Command, timeout: Duration) -> Result<(i32, String, Stri
 pub fn is_read_only(a: &[String]) -> bool {
     let s: Vec<&str> = a.iter().map(String::as_str).collect();
     match s.as_slice() {
+        ["loadout", "preview", ..] => true,
         ["hero" | "gear" | "soul" | "pet", "list"] => true,
         ["hero" | "gear" | "pet", "inspect", _] => true,
         ["catalog", "heroes" | "gear" | "souls" | "sets" | "genes"] => true,
@@ -301,6 +302,14 @@ pub fn is_read_only(a: &[String]) -> bool {
 pub fn validate(args: &[String]) -> Result<(), String> {
     if args.is_empty() || args.len() > 12 {
         return Err("Choose a command first.".into());
+    }
+    if args[0] == "loadout" {
+        if args.len() < 3 || !matches!(args[1].as_str(), "preview" | "apply") || args[2..].iter().any(|s|
+            s.len() < 2 || s.len() > 801 || !s.starts_with('x') ||
+            !s[1..].bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_'))) {
+            return Err("Invalid optimizer loadout payload.".into());
+        }
+        return Ok(());
     }
     if !matches!(args[0].as_str(), "hero" | "gear" | "soul" | "pet" | "world" | "catalog") {
         return Err("Unsupported CTL command.".into());
@@ -367,6 +376,22 @@ impl Drop for OwnedProcess {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn loadout_payloads_use_only_the_bounded_declarative_protocol() {
+        let good = vec!["loadout".into(), "preview".into(), "xeyJmb3JtYXQiOiJhenVyLWxvYWRvdXQvMSJ9".into()];
+        assert!(super::validate(&good).is_ok());
+        assert!(super::is_read_only(&good));
+        let mut apply = good.clone();
+        apply[1] = "apply".into();
+        assert!(!super::is_read_only(&apply));
+        for bad in ["xabc;exit", "xabc'", "x", "xabc=", "x$()"] {
+            let mut command = good.clone(); command[2] = bad.into();
+            assert!(super::validate(&command).is_err());
+        }
+        let mut oversized = good;
+        oversized[2] = "x".repeat(802);
+        assert!(super::validate(&oversized).is_err());
+    }
     use super::*;
     fn v(s: &str) -> Vec<String> {
         s.split(' ').map(String::from).collect()

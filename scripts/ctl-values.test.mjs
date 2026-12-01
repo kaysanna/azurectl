@@ -11,6 +11,38 @@ const natureUrl = url(compile('../src/lib/nature-loadout.ts'));
 const animaUrl = url(compile('../src/lib/anima-id.ts'));
 const {natureLoadout} = await import(natureUrl);
 const {animaConfigId} = await import(animaUrl);
+const {parseLoadout, loadoutCommand} = await import(url(compile('../src/lib/loadout.ts')));
+const loadoutText = readFileSync(new URL('fixtures/optimizer-loadout.json', import.meta.url), 'utf8');
+
+test('optimizer sample preserves all three builds and uses bounded declarative chunks', () => {
+  const doc = parseLoadout(loadoutText);
+  assert.equal(doc.heroes.length, 3);
+  assert.equal(doc.heroes[2].kibo.id, 500056);
+  assert.deepEqual(doc.heroes[0].kibo.genes, [533006,533038,533011,533080,533077,533098,533002]);
+  for (const mode of ['preview','apply']) {
+    const command = loadoutCommand(doc, mode);
+    assert.ok(command.length <= 12);
+    assert.deepEqual(command.slice(0,2), ['loadout',mode]);
+    assert.ok(command.slice(2).every(c => c.length <= 801 && /^x[A-Za-z0-9_-]+$/.test(c)));
+    assert.deepEqual(JSON.parse(Buffer.from(command.slice(2).map(c=>c.slice(1)).join(''),'base64url')), doc);
+  }
+});
+
+test('optimizer import rejects unknown commands, malformed slots and unsupported values', () => {
+  for (const mutate of [
+    d => d.format='other', d => d.command='hero max 1',
+    d => d.heroes[0].hero.level=101, d => d.heroes[0].hero.blessing=7,
+    d => d.heroes[0].gear.pop(), d => d.heroes[0].gear[1].slot=1,
+    d => d.heroes[0].kibo.genes.push(1), d => d.heroes[0].kibo.genes[1]=d.heroes[0].kibo.genes[0],
+    d => d.heroes[1].hero.id=d.heroes[0].hero.id,
+    d => d.heroes[0].kibo.innate='$(exit)',
+  ]) {
+    const d = JSON.parse(loadoutText); mutate(d);
+    assert.throws(()=>parseLoadout(JSON.stringify(d)));
+  }
+  assert.throws(()=>parseLoadout('{invalid'));
+  assert.throws(()=>parseLoadout(' '.repeat(65537)));
+});
 // Catalog names are a separate data dependency; exercise the real command/list
 // routing while making the requested configuration ID visible in the name.
 const catalogUrl = url('export const catalogName=(_,id)=>`config ${id}`; export const heroName=(id)=>id;');

@@ -14,6 +14,7 @@
   import Icon from '$lib/Icon.svelte';
   import NaturePicker from '$lib/NaturePicker.svelte';
   import Settings from '$lib/Settings.svelte';
+  import LoadoutImport from '$lib/LoadoutImport.svelte';
   import { prefs, applyTheme, reloadArtwork } from '$lib/prefs.svelte';
 
   // ── connection ──
@@ -51,6 +52,7 @@
   let picker = $state<'nature' | 'innate' | null>(null);
   let confirmBox = $state<{ title: string; lines: string[]; action: string; resolve: (ok: boolean) => void } | null>(null);
   let showActivity = $state(false);
+  let showImport = $state(false);
   let activity = $state<{ time: string; uid: number; command: string; ok: boolean; output: string; via: string }[]>([]);
   let upd = $state<UpdateStatus>({ phase: 'idle', text: '', version: null, progress: 0 });
   let view = $state<'workspace' | 'settings'>('workspace');
@@ -342,6 +344,10 @@
 
   function onkey(e: KeyboardEvent) {
     if (view === 'settings') return;
+    if (showImport) {
+      if (e.key === 'Escape' && !busy) showImport = false;
+      return;
+    }
     if (textModal || picker || confirmBox || showActivity) {
       if (e.key === 'Escape') {
         if (confirmBox) answer(false);
@@ -436,14 +442,15 @@
             {#if counts[s.category] !== undefined}<span class="count">{counts[s.category]}</span>{/if}
           </button>
         {/each}
+        <button disabled={!conn || !player || busy || connecting} onclick={() => (showImport = true)}><Icon name="folder" /> Import loadout</button>
       </nav>
       <div class="grow"></div>
       <div class="side-foot">
-        <button class="btn ghost wide" onclick={() => (showActivity = true)}><Icon name="list" size={16} /> Activity{activity.length ? ` · ${activity.length}` : ''}</button>
-        <button class="btn ghost wide" disabled={upd.phase === 'checking' || upd.phase === 'downloading'} onclick={() => (upd.phase === 'ready' ? api.updateRestart() : api.updateCheck())}>
-          <Icon name="refresh" size={16} /> {upd.phase === 'ready' ? 'Restart to update' : 'Check for updates'}
-        </button>
         <nav class="nav">
+          <button onclick={() => (showActivity = true)}><Icon name="list" /> Activity{activity.length ? ` · ${activity.length}` : ''}</button>
+          <button disabled={upd.phase === 'checking' || upd.phase === 'downloading'} onclick={() => (upd.phase === 'ready' ? api.updateRestart() : api.updateCheck())}>
+            <Icon name="refresh" /> {upd.phase === 'ready' ? 'Restart to update' : 'Check for updates'}
+          </button>
           <button class:on={view === 'settings'} onclick={() => (view = 'settings')} aria-current={view === 'settings' ? 'page' : undefined}><Icon name="gear" /> Settings</button>
         </nav>
         <span class="version">v{version}{upd.phase === 'current' ? ' · up to date' : ''}</span>
@@ -636,6 +643,16 @@
     <NaturePicker pool={natures} noun="Nature" current={nature ?? natures[0]} onclose={() => (picker = null)} onpick={(n) => { nature = n; picker = null; }} />
   {:else if picker === 'innate' && innateOptions.length}
     <NaturePicker pool={innateOptions} noun="Innate Nature" current={innate ?? innateOptions[0]} onclose={() => (picker = null)} onpick={(n) => { innate = n; picker = null; }} />
+  {/if}
+
+  {#if showImport && conn}
+    <LoadoutImport root={conn.server} uid={player} onclose={() => (showImport = false)} onbusy={(value) => (busy = value)} onapplied={(ok, output, via) => {
+      record(['loadout', 'apply'], ok, output, via);
+      result = {ok, text:output};
+      invalidate();
+      if (ok) status = via === 'live' ? 'Loadout applied live' : 'Loadout saved to active.bin';
+      void loadLibrary();
+    }} />
   {/if}
 
   {#if textModal}

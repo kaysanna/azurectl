@@ -1,0 +1,205 @@
+{
+  "format": "azur-loadout/1",
+  "battle_id": "",
+  "heroes": [
+    {
+      "hero": {
+        "id": 109001,
+        "level": 100,
+        "talent": 12,
+        "blessing": 0
+      },
+      "anima": {
+        "id": 10220,
+        "level": 100,
+        "rank": 7,
+        "stars": 1
+      },
+      "gear": [
+        {
+          "slot": 1,
+          "id": 1468511,
+          "level": 15,
+          "grade": 6,
+          "quality": 5
+        },
+        {
+          "slot": 2,
+          "id": 1460911,
+          "level": 15,
+          "grade": 6,
+          "quality": 5
+        },
+        {
+          "slot": 3,
+          "id": 1461011,
+          "level": 15,
+          "grade": 6,
+          "quality": 5
+        },
+        {
+          "slot": 4,
+          "id": 1461111,
+          "level": 15,
+          "grade": 6,
+          "quality": 5
+        },
+        {
+          "slot": 5,
+          "id": 1461411,
+          "level": 15,
+          "grade": 6,
+          "quality": 5
+        }
+      ],
+      "kibo": {
+        "id": 500070,
+        "level": 100,
+        "bond": 10,
+        "innate": 536016,
+        "genes": [
+          533006,
+          533038,
+          533011,
+          533080,
+          533077,
+          533098,
+          533002
+        ]
+      }
+    },
+    {
+      "hero": {
+        "id": 102001,
+        "level": 100,
+        "talent": 12,
+        "blessing": 6
+      },
+      "anima": {
+        "id": 10095,
+        "level": 100,
+        "rank": 7,
+        "stars": 5
+      },
+      "gear": [
+        {
+          "slot": 1,
+          "id": 1468611,
+          "level": 15,
+          "grade": 6,
+          "quality": 5
+        },
+        {
+          "slot": 2,
+          "id": 1463311,
+          "level": 15,
+          "grade": 6,
+          "quality": 5
+        },
+        {
+          "slot": 3,
+          "id": 1463411,
+          "level": 15,
+          "grade": 6,
+          "quality": 5
+        },
+        {
+          "slot": 4,
+          "id": 1463511,
+          "level": 15,
+          "grade": 6,
+          "quality": 5
+        },
+        {
+          "slot": 5,
+          "id": 1463811,
+          "level": 15,
+          "grade": 6,
+          "quality": 5
+        }
+      ],
+      "kibo": {
+        "id": 500370,
+        "level": 100,
+        "bond": 10,
+        "innate": 532076,
+        "genes": [
+          533012,
+          533005,
+          533080,
+          533077,
+          533098,
+          533038,
+          533032
+        ]
+      }
+    },
+    {
+      "hero": {
+        "id": 199001,
+        "level": 100,
+        "talent": 12,
+        "blessing": 6
+      },
+      "anima": {
+        "id": 10196,
+        "level": 100,
+        "rank": 7,
+        "stars": 1
+      },
+      "gear": [
+        {
+          "slot": 1,
+          "id": 1469311,
+          "level": 15,
+          "grade": 6,
+          "quality": 5
+        },
+        {
+          "slot": 2,
+          "id": 1467311,
+          "level": 15,
+          "grade": 6,
+          "quality": 5
+        },
+        {
+          "slot": 3,
+          "id": 1467411,
+          "level": 15,
+          "grade": 6,
+          "quality": 5
+        },
+        {
+          "slot": 4,
+          "id": 1467611,
+          "level": 15,
+          "grade": 6,
+          "quality": 5
+        },
+        {
+          "slot": 5,
+          "id": 1467811,
+          "level": 15,
+          "grade": 6,
+          "quality": 5
+        }
+      ],
+      "kibo": {
+        "id": 500056,
+        "level": 100,
+        "bond": 10,
+        "innate": 536017,
+        "genes": [
+          533006,
+          533008,
+          533080,
+          533011,
+          533077,
+          533095,
+          533098
+        ]
+      }
+    }
+  ],
+  "run_id": ""
+}
