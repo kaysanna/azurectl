@@ -1,6 +1,6 @@
 [package]
 name = "azurectl"
-version = "0.2.0"
+version = "0.2.1"
 description = "Admin controls for Azur Promilia's official JP Azurepro server"
 authors = ["AzureCTL contributors"]
 license = "AGPL-3.0-only"

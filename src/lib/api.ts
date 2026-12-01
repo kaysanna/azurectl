@@ -58,7 +58,7 @@ const mock: typeof real = {
     await wait(120);
     const key = args.join(' ');
     if (mockLists[key] !== undefined) return { ok: true, output: mockLists[key], error: '', via: 'live' };
-    if (args[1] === 'inspect') return { ok: true, output: `${args[0]} ${args[2]}\nlevel: 100\ngene slot 1: 533001\ngene slot 2: 0`, error: '', via: 'live' };
+    if (args[1] === 'inspect') return { ok: true, output: args[0] === 'pet' ? `Kibo ${args[2]}, config 500056, level 100, evolution rank 1, bond 1\ngene slot 1: 533001\ngene slot 2: 0` : `${args[0]} ${args[2]}\nlevel: 100`, error: '', via: 'live' };
     if (args[0] === 'catalog') return { ok: true, output: '533001\tAgile - Normal\n533004\tFearless - Normal', error: '', via: 'reader' };
     if (args.includes('level') && Number(args.at(-1)) > 100) return { ok: false, output: '', error: 'InvalidArguments: level exceeds the official cap (100).', via: 'live' };
     return { ok: true, output: `OK ${key}`, error: '', via: 'live' };

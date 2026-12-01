@@ -1,6 +1,8 @@
 // The CTL actions AzureCTL offers, one section per sidebar entry. Azurepro validates every
 // value; these templates only build the command words.
 import { catalogName, heroName } from './catalog';
+import { animaConfigId } from './anima-id';
+export { natureLoadout } from './nature-loadout';
 
 export interface Field {
   key: string;
@@ -114,7 +116,7 @@ export const sections: Section[] = [
     subtitle: 'Browse the official Anima catalog',
     category: 'souls',
     icon: 'plus',
-    operations: [Op('Create Anima', 'soul create {id}', "Adds the selected Anima configuration to this player's inventory.")],
+    operations: [Op('Create Anima', 'soul create {id}', "Adds an independent copy of this Anima, including when the configuration is already owned.")],
   },
   {
     name: 'Kibo',
@@ -172,22 +174,6 @@ export function expand(op: Operation, selected: string, values: Record<string, s
 export const isAddMissingKibos = (c: string[]) => c[0] === 'pet' && c[1] === 'add-missing';
 export const isSetNature = (c: string[]) => c.length === 6 && c[0] === 'pet' && c[1] === 'set' && c[3] === 'gene';
 
-/** Set Nature edits one slot, but the server's single-slot command only fills the next open one,
- *  so AzureCTL reads the Kibo's Natures and sends the whole loadout with "genes". */
-export function natureLoadout(cmd: string[], inspect: string): string[] {
-  const current = new Map<number, string>();
-  for (const m of inspect.matchAll(/gene slot (\d+): (\d+)/g)) if (m[2] !== '0') current.set(Number(m[1]), m[2]);
-  const list = [...current.entries()].sort((a, b) => a[0] - b[0]).map((e) => e[1]);
-  const slot = Number(cmd[4]);
-  const nature = cmd[5];
-  if (nature === '0') {
-    if (slot > list.length) throw new Error(`Nature slot ${slot} is already empty.`);
-    list.splice(slot - 1, 1);
-  } else if (slot <= list.length) list[slot - 1] = nature;
-  else list.push(nature);
-  return ['pet', 'set', cmd[2], 'genes', list.length ? list.join(',') : 'none'];
-}
-
 export function actionError(cmd: string[], error: string) {
   if (isAddMissingKibos(cmd) && /\b(?:InvalidArguments|UnknownCommand)\b/.test(error))
     return 'Add missing Kibos requires the latest Azurepro server. Update Azurepro, run build.cmd, and restart the server if it is running.';
@@ -220,7 +206,8 @@ export function inspectCommand(c: Category, id: string): string[] {
     case 'pet': return ['pet', 'inspect', id];
     case 'heroes': return ['catalog', 'heroes', id];
     case 'gear-catalog': return ['catalog', 'gear', id];
-    case 'soul': case 'souls': return ['catalog', 'souls', id];
+    case 'soul': return ['catalog', 'souls', animaConfigId(id)];
+    case 'souls': return ['catalog', 'souls', id];
     default: return ['world', 'difficulty', 'list'];
   }
 }
@@ -252,7 +239,8 @@ export function parseList(c: Category, text: string): Item[] {
       case 'gear':
         name = catalogName('gear_names', config ?? parts[0], 'Equipment ' + parts[0]); group = 'gear'; imageId = config ?? parts[0]; break;
       case 'soul': case 'souls':
-        name = catalogName('soul_names', parts[0], 'Anima ' + parts[0]); group = 'soul'; break;
+        imageId = config ?? animaConfigId(parts[0]);
+        name = catalogName('soul_names', imageId, 'Anima ' + imageId); group = 'soul'; break;
       default:
         name = parts[0];
     }

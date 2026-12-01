@@ -289,7 +289,6 @@
       if (isSetNature(cmd)) {
         const current = await api.run(server, uid, ['pet', 'inspect', cmd[2]]);
         if (!current.ok) throw new Error(current.error || current.output);
-        if (!/gene slot \d+: \d+/.test(current.output)) throw new Error("Could not read this Kibo's Natures; nothing was changed.");
         cmd = natureLoadout(cmd, current.output);
       }
       const r = await api.run(server, uid, cmd);

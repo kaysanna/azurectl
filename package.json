@@ -1,9 +1,10 @@
 {
   "name": "azurectl",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Admin controls for Azur Promilia's official JP Azurepro server",
   "type": "module",
   "scripts": {
+    "test": "node --test scripts/ctl-values.test.mjs",
     "dev": "vite dev",
     "build": "vite build",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
