@@ -5,7 +5,7 @@
 # Each release has exactly one asset, AzureCTL.exe.
 # The updater (0.1.x and 0.2+) reads its size and SHA-256 digest from GitHub's release API,
 # so there are no installers, manifests, checksum files or signing keys.
-# After the new release is verified, older published releases are removed (Git tags are kept).
+# Older releases stay published; the updater only reads the latest one.
 #
 # Before running: bump the version in src-tauri/tauri.conf.json, src-tauri/Cargo.toml
 # and package.json, commit, and push to origin/main.
@@ -95,13 +95,7 @@ try {
         $release = Invoke-RestMethod ($api + '/' + $release.id) -Method Patch -Headers $headers -ContentType 'application/json' -Body '{"draft":false,"make_latest":"true"}'
     }
     $latest = Invoke-RestMethod ($api + '/latest') -Headers $headers
-    if ($latest.id -ne $release.id) { throw 'Latest release feed does not match the new release; no old release was deleted.' }
-    # Keep only the newest published release (AGENTS.md). Git tags and history stay.
-    foreach ($old in $releases) {
-        if ($old.id -ne $release.id -and -not $old.draft -and [Version]($old.tag_name.TrimStart('v')) -lt $version) {
-            Invoke-RestMethod ($api + '/' + $old.id) -Method Delete -Headers $headers | Out-Null
-            Write-Output ('Removed older release ' + $old.tag_name + '; Git tag retained')
-        }
-    }
+    if ($latest.id -ne $release.id) { throw 'Latest release feed does not match the new release.' }
+    # Older releases stay published; the updater only reads the latest one.
     Write-Output ('Published ' + $release.html_url + ' with ' + $assetName + ' only')
 } finally { $headers.Authorization = $null; $token = $null; $lines = $null; $passwordLine = $null }
