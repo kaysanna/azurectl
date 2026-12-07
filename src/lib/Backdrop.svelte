@@ -85,9 +85,12 @@
   .backdrop-art { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
   img {
     position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%;
-    opacity: 0; transform: scale(1.015); transition: opacity 1.6s ease, transform 30s linear;
+    opacity: 0;
+    /* Crossfade only. A slow zoom here never stopped (the art changes before it ends), and
+       every glass panel refracts the art, so it kept the GPU redrawing every frame. */
+    transition: opacity 1.6s ease;
   }
-  img.on { opacity: 1; transform: scale(1); }
+  img.on { opacity: 1; }
   /* A light shade only; the panels' smoked glass carries legibility. */
   .shade {
     position: absolute; inset: 0;
@@ -96,6 +99,6 @@
       color-mix(in srgb, var(--glass-page-bg) 22%, transparent);
   }
   @media (prefers-reduced-motion: reduce) {
-    img { transition: opacity 0.4s ease; transform: none; }
+    img { transition: opacity 0.4s ease; }
   }
 </style>
