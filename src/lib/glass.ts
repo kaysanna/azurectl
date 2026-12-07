@@ -38,7 +38,10 @@ const GLASS_PRESET: LiquidGlassConfig = {
   warp: false,
 };
 
-const SUPERSAMPLE = 2;
+// The map is drawn at half the panel's size and stretched: the field is smooth, so it
+// looks the same, but Chromium re-runs every panel's filter on any repaint (a hover
+// highlight included), and a 2x map made each such frame take ~40 ms instead of ~6 ms.
+const SUPERSAMPLE = 0.5;
 const MAX_MAP_EDGE = 1400;
 const BLUR_STD_PER_RADIUS = 0.35;
 
