@@ -1,6 +1,6 @@
 {
   "name": "azurectl",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Admin controls for Azur Promilia's official JP Azurepro server",
   "type": "module",
   "scripts": {
