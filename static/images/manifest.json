@@ -2249,6 +2249,11 @@
       "sha256": "0e81ee00f43fd8baa761de52ab6ef6f83c2f7127f58b665b884a7935002f6884"
     },
     {
+      "id": "soul/10086",
+      "asset": "Assets/Arts/UI/Icon/SoulEssenceB/tex_icon_soulessenceb_104001_086.png",
+      "sha256": "2f613fe7630eb94e42987554a35a27b402adac8aa279580bb67ee4dc30674172"
+    },
+    {
       "id": "soul/10094",
       "asset": "Assets/Arts/UI/Icon/SoulEssenceS/tex_icon_soulessences_109002_094.png",
       "sha256": "4399c7d5d6727c7a0c0a0d00d98f7d5986743212e8f4bfe887dd1ccafd37df89"
@@ -2312,6 +2317,11 @@
       "id": "soul/10147",
       "asset": "Assets/Arts/UI/Icon/SoulEssenceS/tex_icon_soulessences_107003_147.png",
       "sha256": "55c5bad5e6b827ccc50ab6540b7b7befdbaf4edc5b4694c14e7ea2df62bb7650"
+    },
+    {
+      "id": "soul/10148",
+      "asset": "Assets/Arts/UI/Icon/SoulEssenceB/tex_icon_soulessenceb_104001_148.png",
+      "sha256": "3d762827e71b1cae96e0524900508ad3fb8a681a322b1ed217c4c00de79d68d6"
     },
     {
       "id": "soul/10149",
