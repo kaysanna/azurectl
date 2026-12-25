@@ -1,0 +1,33 @@
+{
+  "revision": 32599198,
+  "names": {
+    "hero_names": {
+      "101012": "Dingxiang", "101013": "Kui Mo", "199011": "Starborn", "199012": "Starborn"
+    },
+    "soul_names": {
+      "10091": "Lingering Warmth", "10116": "Into the Dream", "10117": "Gazing at the Stars",
+      "10118": "Ripples on the Pond", "10128": "Piece of Cake", "10174": "Rouged Lips",
+      "10249": "Open All Day", "10254": "Wind of Fleece", "10256": "Advent of the Star"
+    },
+    "pet_names": {
+      "500086": "Dundun", "500087": "Pearl Beast", "500088": "Warding Beast", "500237": "Bamboo Cat",
+      "500238": "Floating Lantern", "500239": "Lanternfish", "500240": "Floating Gold",
+      "500322": "Secorno", "500323": "Tonatio", "500324": "Iolian", "500443": "Sugarbird",
+      "500449": "Incense Puff", "500471": "Incense Mist", "500472": "Incense Beast", "500473": "Teabowl",
+      "500474": "Teapot", "500475": "Woodstump", "500476": "Verdant Beast", "500545": "Iron-Arm Crossbowman",
+      "500546": "Vanguard Swordsman", "500547": "Bedrock Strongman", "500590": "Soul-Chasing Crossbowman",
+      "500591": "Mountain-Shaking Strongman", "500597": "Deathblow Swordsman", "500639": "Thin-Gold Oni",
+      "500716": "Windplay Kite", "500717": "Skyshadow Kite", "500718": "Flametail Cub", "500719": "Blazing War Bear",
+      "500722": "Pepper Bun", "500723": "Pepper Smith", "500724": "Freshling", "500725": "Lingyao Jade",
+      "500757": "Xiuling'er", "500758": "Huiyan", "500767": "Dozing Jade Jiao", "500768": "Dark Jade Jiao",
+      "500866": "Firecracker Kid", "500893": "Moonsilk", "500912": "New Year Beast: Fang",
+      "501000": "Iolian", "501043": "Loilai"
+    }
+  },
+  "innates": {
+    "536007": {"name": "Hurricane Incarnate", "effect": "This Kibo's Wind DMG increases by 20%.", "rarity": 5},
+    "536025": {"name": "Thunderstorm", "effect": "This Kibo's Water and Thunder DMG increase by 10%.", "rarity": 5},
+    "536030": {"name": "Silk Embroidery", "effect": "This Kibo's CRIT Rate increases by 13.5% when dealing damage to enemies under a negative silk effect from Moonsilk or Xiuling'er.", "rarity": 5},
+    "536033": {"name": "New Year Beast", "effect": "After entering the Enraged state, this Kibo's Thunder DMG increases by 20% and its CRIT Rate by 15%.", "rarity": 5}
+  }
+}

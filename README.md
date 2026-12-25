@@ -71,6 +71,11 @@ Azur English patch's own catalog; `scripts/export-names.py` and `scripts/export-
 regenerate `names.json`, `innates.json` and `genes.json`. Thumbnails in `static/images`
 come from the official JP client (resource revision 3075915) and work offline.
 
+One release covers servers for the 1.0 and 1.1 clients: every list comes from the connected
+server, so entries new in 1.1 only appear on a 1.1 server. `scripts/add-client-1.1.py` adds
+their names (translated in `scripts/client-1.1.json`), Innate Natures and thumbnails from the
+1.1 client; run it again after `scripts/export-names.py`.
+
 Maintainers publish with `scripts/publish-release.ps1` after bumping the version in
 `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`, committing and
 pushing.

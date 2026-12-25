@@ -2467,6 +2467,300 @@
       "id": "soul/10164",
       "asset": "Assets/Arts/UI/Icon/SoulEssenceS/tex_icon_soulessences_104001_164.png",
       "sha256": "7d1333d3d133ac662e938a2d71e6d6e33a753d90dccbbea7da4739d60f5f3706"
+    },
+    {
+      "id": "hero/101012",
+      "asset": "Assets/Arts/UI/Icon/HeroM/tex_icon_hero_m_101012.png",
+      "sha256": "6fce62049eeb0db879ec6a26a97d1bb134462fbc180014bd989f36477ebaacac",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "hero/101013",
+      "asset": "Assets/Arts/UI/Icon/HeroM/tex_icon_hero_m_101013.png",
+      "sha256": "4f635f78656a1516a6a120a521e460d79718723026c5d93d07b8ba9816459053",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "soul/10091",
+      "asset": "Assets/Arts/UI/Icon/SoulEssenceS/tex_icon_soulessences_101012_091.png",
+      "sha256": "a095c0ff733879da0f26f02052d1b5b7eecba7bc75a3d31318fdead3a9abe80f",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "soul/10116",
+      "asset": "Assets/Arts/UI/Icon/SoulEssenceS/tex_icon_soulessences_101013_116.png",
+      "sha256": "9023b670a4c7d72cf2532c6a09b33638f0b4dd19cb3fa311c9f829c1e0768be9",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "soul/10117",
+      "asset": "Assets/Arts/UI/Icon/SoulEssenceS/tex_icon_soulessences_101013_117.png",
+      "sha256": "3fabd6e541dc6fac40cb931d175aee981088a236cf9f233f756d79c941c0afad",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "soul/10118",
+      "asset": "Assets/Arts/UI/Icon/SoulEssenceS/tex_icon_soulessences_101013_118.png",
+      "sha256": "98326e7e79fbf36acdfceb7c98c1a8d047c44f2fd2c60e3bc4e61a794a5aff94",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "soul/10128",
+      "asset": "Assets/Arts/UI/Icon/SoulEssenceS/tex_icon_soulessences_101012_128.png",
+      "sha256": "a486c5c46490b021c9df49e47912820b009802503c19234b0bd8bd65fc8372f0",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "soul/10174",
+      "asset": "Assets/Arts/UI/Icon/SoulEssenceS/tex_icon_soulessences_101012_174.png",
+      "sha256": "3a34a0913eeb3e59635354efb58cdb563c428d7dcc5118ec45551ff673898820",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "soul/10249",
+      "asset": "Assets/Arts/UI/Icon/SoulEssenceS/tex_icon_soulessences_1_249.png",
+      "sha256": "0568742a65471568618081c22d169cb5b35b46f1c6e76464e69e0b9d3b9426d7",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "soul/10254",
+      "asset": "Assets/Arts/UI/Icon/SoulEssenceS/tex_icon_soulessences_199001_254.png",
+      "sha256": "197167a2f82dab3d12f6e2e223cf3ebb53db12ecf278105f7282c6ca69331690",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "soul/10256",
+      "asset": "Assets/Arts/UI/Icon/SoulEssenceS/tex_icon_soulessences_199001_256.png",
+      "sha256": "e27fba9dc2fd405e405394dbbe23cbe028cf52f4e01082bb0c70f5c56c3debc5",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500086",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500086.png",
+      "sha256": "a6731ef200b3957197e92992bb992b5347eb9a356529c3bc7c36668dace0dc5c",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500087",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500087.png",
+      "sha256": "ebf3f26bd0fe76855e51e4bace94d75e2df1368b2bac63d460b69b6351710591",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500088",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500088.png",
+      "sha256": "f24bb5ee208c45f45880681fd2eb669583d9f8c5d6ea41a6b6d029feb4f50dd8",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500237",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500237.png",
+      "sha256": "2a7c547033efb52422c34b98f4ebe5ad2fbebf71e6cf89877597f2c3b4833192",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500238",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500238.png",
+      "sha256": "47fef1c5644110ea356ab05d3a28c9a4a54c87ba80b9134fda88dcfb0ceb7131",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500239",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500239.png",
+      "sha256": "3db88c079f88aa5d573ba379134d837cd7e5878f691222642128e9f4ffca4961",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500240",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500240.png",
+      "sha256": "93aaf3dbe6becabd53f330fc276f99c151c3c4ea728cc5bfd07c5a0ec171f9f0",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500322",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500322.png",
+      "sha256": "5b0a65344717fff3e76dee1225841d9ac9f9f0f3d7668e353be47e49b979735a",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500323",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500323.png",
+      "sha256": "e5642a43f46a51e2c574d70491eca1ddf2afcf844bf325840a20c81d27b28f5a",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500324",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500324.png",
+      "sha256": "4de59ce910d7cdc526be8767f3c278ad127263b8e69802460cd9d4241fee8641",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500443",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500443.png",
+      "sha256": "fd5d2f64b387d49fa4b99757ad981cc303b70227f21ab3f4dcfa238800861966",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500449",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500449.png",
+      "sha256": "4eef97b500834ca805f221dc4ea6c73aa2a2c5ccdab494572dd3d4f1f95a289d",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500471",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500471.png",
+      "sha256": "6fef741a7bdabe0413c772606c2a35a510bae4d7882f0ee12c7a2a9997f22360",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500472",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500472.png",
+      "sha256": "0dd8197cca49afc19d953f56d1f4c8f3f5d99625108d4d544b1e11a50a370c23",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500473",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500473.png",
+      "sha256": "2f242d963ef5145d8fe79f6d75c003bb26ab96e6f2a898c3c7f8a4b01e6d5b45",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500474",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500474.png",
+      "sha256": "b083e057cbeba2bd07c0a6da43e092a25dfe5043b8106b72b1c6e460362db706",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500475",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500475.png",
+      "sha256": "9b2ed67478ce13c57e09e1ea1c98224864997e857036431a00e9db627f587f30",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500476",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500476.png",
+      "sha256": "eeb41b082a9f784ecbbc15ea0be26ea471f77de0fe6e5c0a66c9a14efd2d7e39",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500545",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500545.png",
+      "sha256": "e02382e71979b36817cc054c3e279faffde2ca5700a5e6d94b448439363fea16",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500546",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500546.png",
+      "sha256": "6e7aa809e424199bb447e699ab0eae0f7901e98831f4ae28907766550128f5ed",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500547",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500547.png",
+      "sha256": "0acae871576e27b157c200aaec2fe6cc3beddadba7c79db01b7f2aa7681b7d12",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500639",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500639.png",
+      "sha256": "4b82023b0e9e8194c41b2a81dd8211778481c22836343cd8574d1baf058f1f92",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500716",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500716.png",
+      "sha256": "4c7fda776a0e4e0fa78dc5b3237cbae6789b9acb47a48ddad802d9911d764326",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500717",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500717.png",
+      "sha256": "ef2a9c56eb70f1c5cd95542d81c7e59967e0dca74fb7583304a0b8047881e030",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500718",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500718.png",
+      "sha256": "41b8604c844edf07bbb77acfd2dfaf9790560dc4f50909a9466350ddf5b3c384",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500719",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500719.png",
+      "sha256": "562481221e5021642074db6ce690bcaa96a717630705850c9ef9f79e054acb17",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500722",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500722.png",
+      "sha256": "bc76ce92a62df30f9ef74f9a0de63a1107388113cc7f54149706d1dea02ce52e",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500723",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500723.png",
+      "sha256": "ade0cf07c2a86d27f932a797451d7f408149328b0dbaafbb0151e3e21378eb31",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500724",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500724.png",
+      "sha256": "137d641687134b6d341ef27b2294ca4a10604791933e0cb235a630c77fa37877",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500725",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500725.png",
+      "sha256": "91f12bb210a6fcef96cf05aae9eb083eb89ac6355824cffbe383123aee8c917c",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500757",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500757.png",
+      "sha256": "272243db39ce9ebf41f2d35f54f47dcac80f094bc9800ae2afb18cce79a06bea",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500758",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500758.png",
+      "sha256": "f5d6406ee576a3e2e1f1c9033841f7c9bcf81ab35aea8cc95256050005dff65f",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500767",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500767.png",
+      "sha256": "320e47a8457b106c3b8417c292aea6e3676848e509c3e49ccdb423a7f819fe64",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500768",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500768.png",
+      "sha256": "b19ff6e3dd0b378b77def297d898f5e0827b43875fbf3f80cb76676d0fccd63b",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500866",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500866.png",
+      "sha256": "ad043aae12792cbe4841536dbcddcbe039e994873537d0b3a9c24212cf53d117",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500893",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500893.png",
+      "sha256": "981893606378e14b3b3feb60f8d09ea0446b86ab57ce4c7293779b3c9974844c",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/500912",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500912.png",
+      "sha256": "47f1c3d36671e2bc5062d2b74415e0c73515bf917e830c4aa014d78f04907d6b",
+      "resource_revision": 32599198
+    },
+    {
+      "id": "pet/501043",
+      "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500309.png",
+      "sha256": "408046aba3dac5ff696928d8ffeff2046546856a694bbab2069dd3f2d8a66f09",
+      "resource_revision": 32599198
     }
   ]
 }

@@ -70,9 +70,12 @@ impl Checkout {
         self.root.join("saves").join("active.bin.ctl")
     }
 
+    /// Servers for the 1.1 client record their one build in .local/build.json; 1.0 servers
+    /// configured for a client keep theirs in the Chiyo build folder.
     fn reader_exe(&self) -> PathBuf {
-        if self.root.join(".local").join("client.json").is_file() {
-            self.root.join(".local").join("chiyo").join("server-build").join("bin").join(SERVER_EXE)
+        let local = self.root.join(".local");
+        if local.join("client.json").is_file() && !local.join("build.json").is_file() {
+            local.join("chiyo").join("server-build").join("bin").join(SERVER_EXE)
         } else {
             self.root.join("zig-out").join("bin").join(SERVER_EXE)
         }
@@ -418,6 +421,21 @@ mod tests {
         }
         assert!(validate(&[]).is_err());
         assert!(validate(&["hero".into(), "".into()]).is_err());
+    }
+
+    #[test]
+    fn offline_reader_follows_the_server_version() {
+        let root = std::env::temp_dir().join(format!("azurectl-reader-{}", std::process::id()));
+        let local = root.join(".local");
+        std::fs::create_dir_all(&local).unwrap();
+        let checkout = super::Checkout { root: root.clone() };
+        let plain = root.join("zig-out").join("bin").join(super::SERVER_EXE);
+        assert_eq!(checkout.reader_exe(), plain);
+        std::fs::write(local.join("client.json"), "{}").unwrap();
+        assert!(checkout.reader_exe().starts_with(local.join("chiyo")));
+        std::fs::write(local.join("build.json"), "{}").unwrap();
+        assert_eq!(checkout.reader_exe(), plain);
+        std::fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]
