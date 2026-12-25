@@ -94,6 +94,9 @@ pub fn decode(d: &[u8]) -> Result<Vec<Account>, String> {
         return Err("Unexpected trailing save data.".into());
     }
     out.sort_by(|a, b| (b.account == preferred).cmp(&(a.account == preferred)).then(a.account.cmp(&b.account)));
+    // Several logins can share one player; the lists are keyed by player, so keep the first.
+    let mut seen = std::collections::HashSet::new();
+    out.retain(|a| seen.insert(a.id));
     Ok(out)
 }
 
@@ -125,6 +128,20 @@ mod tests {
         let sum = h.finalize();
         d[32..64].copy_from_slice(&sum);
         d
+    }
+
+    #[test]
+    fn logins_sharing_a_player_are_listed_once() {
+        let d = build(
+            "zoe",
+            &[
+                ("account/by-open-id/alice", "player_id = 2\n"),
+                ("account/by-open-id/zoe", "player_id = 2\n"),
+                ("account/by-open-id/bob", "player_id = 3\n"),
+            ],
+        );
+        let a = decode(&d).unwrap();
+        assert_eq!(a, vec![Account { id: 2, account: "zoe".into() }, Account { id: 3, account: "bob".into() }]);
     }
 
     #[test]
