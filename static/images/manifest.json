@@ -2761,6 +2761,18 @@
       "asset": "Assets/Arts/UI/Icon/Pet/tex_icon_pet_500309.png",
       "sha256": "408046aba3dac5ff696928d8ffeff2046546856a694bbab2069dd3f2d8a66f09",
       "resource_revision": 32599198
+    },
+    {
+      "id": "hero/199011",
+      "asset": "Assets/Arts/UI/Icon/KiboDuelAvatar/tex_icon_kiboduel_avatar_left_199011.png",
+      "sha256": "0221e04b91ab8b56888d42651d07df5b11b10d6025690b0cb8d8f3bdbc237457",
+      "resource_revision": 35166676
+    },
+    {
+      "id": "hero/199012",
+      "asset": "Assets/Arts/UI/Icon/KiboDuelAvatar/tex_icon_kiboduel_avatar_left_199012.png",
+      "sha256": "cf901de42ff6ff64a83790e9a938c85bc7ff12630c3d243fc2512f5c1f693d5e",
+      "resource_revision": 35166676
     }
   ]
 }

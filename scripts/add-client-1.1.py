@@ -60,6 +60,8 @@ def main():
                 continue
             path = row[icon].split(",")[0] if icon else (f"UI/Icon/HeroS/tex_icon_hero_s_{name}_1.png" if name.startswith("199")
                                                 else f"UI/Icon/HeroM/tex_icon_hero_m_{name}.png")
+            if name in ("199011", "199012"):
+                path = f"UI/Icon/KiboDuelAvatar/tex_icon_kiboduel_avatar_left_{name}.png"
             wanted[f"{group}/{name}"] = "Assets/Arts/" + path
     for key, rows in extra["names"].items():
         names[key] = dict(sorted({**rows, **names[key]}.items(), key=lambda row: int(row[0])))
@@ -70,7 +72,10 @@ def main():
         row = {"default": int(match[2]), "listed": [int(part) for part in match[3].split(",")]}
         old = innates["species"].setdefault(match[1], row)
         if old["default"] != row["default"] or set(old["listed"]) != set(row["listed"]):
-            raise ValueError(f"1.0 and 1.1 list different Innates for {match[1]}: {old} {row}")
+            if match[1] not in extra["changed_innates"]:
+                raise ValueError(f"1.0 and 1.1 list different Innates for {match[1]}: {old} {row}")
+            old["listed"] = sorted({*old["listed"], *row["listed"]})
+            old["varies"] = True
     innates["species"] = dict(sorted(innates["species"].items(), key=lambda row: int(row[0])))
     unknown = {i for row in innates["species"].values() for i in row["listed"]} - {int(i) for i in innates["innates"]}
     if unknown:
@@ -103,6 +108,9 @@ def main():
     images = {row["id"]: row for row in record["images"]}
     added = 0
     for index, rows in bundles.items():
+        rows = [row for row in rows if row[0] not in images]
+        if not rows:
+            continue
         bundle = manifest["bundles"][index]
         file = args.bundles / bundle["pack_filename"]
         if not file.is_file():

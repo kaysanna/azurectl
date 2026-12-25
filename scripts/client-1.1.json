@@ -1,8 +1,9 @@
 {
-  "revision": 32599198,
+  "revision": 35166676,
+  "changed_innates": ["500605", "500606"],
   "names": {
     "hero_names": {
-      "101012": "Dingxiang", "101013": "Kui Mo", "199011": "Starborn", "199012": "Starborn"
+      "101012": "Dingxiang", "101013": "Kui Mo", "199011": "Starborn Wind (M)", "199012": "Starborn Wind (F)"
     },
     "soul_names": {
       "10091": "Lingering Warmth", "10116": "Into the Dream", "10117": "Gazing at the Stars",

@@ -68,7 +68,7 @@ export const sections: Section[] = [
     subtitle: 'Browse the character catalog and unlock a character',
     category: 'heroes',
     icon: 'unlock',
-    operations: [Op('Unlock character', 'hero unlock {id}', 'Adds the character if not already owned. Existing progression is retained.')],
+    operations: [Op('Unlock character', 'hero unlock {id}', "Adds the character if not already owned. Existing progression is retained. Starborn Wind is a form of your Starborn: unlock the one matching your Starborn, then switch on the character page in the game.")],
   },
   {
     name: 'Gear',

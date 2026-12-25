@@ -45,7 +45,7 @@ export const natures: Nature[] = [
 
 export const DEFAULT_PREFIX = 'Species default · ';
 const innateData = innates as unknown as {
-  species: Record<string, { default: number; listed: number[] }>;
+  species: Record<string, { default: number; listed: number[]; varies?: boolean }>;
   innates: Record<string, { name: string; effect: string; rarity: number }>;
 };
 
@@ -68,7 +68,9 @@ export function innatesFor(species: number | null): Nature[] {
   if (!row) return [];
   const fallback = innateOption(row.default);
   return [
-    { ...fallback, id: 0, name: DEFAULT_PREFIX + fallback.name },
+    row.varies
+      ? { id: 0, name: 'Species default', effect: 'Depends on the game version your server runs.', fruitId: 0, rarity: 0 }
+      : { ...fallback, id: 0, name: DEFAULT_PREFIX + fallback.name },
     ...row.listed.map(innateOption).sort((a, b) => b.rarity - a.rarity || a.name.localeCompare(b.name)),
   ];
 }
