@@ -159,6 +159,43 @@ export class CombatLog {
     return id == null || id === '' ? undefined : this.t('hit_factors').by('calc_id', id)[0];
   }
 
+  /** Turns a hit into its average over crits (or, for Overlimit, over Mastery procs). */
+  private luckFactor(hit: Row): number | null {
+    const row = this.factors(hit);
+    if (!row) return null;
+    const t = this.t('hit_factors'), chance = (v: number) => Math.min(1, Math.max(0, v / 10000));
+    const yes = (c: string) => /^(1|true)$/.test(t.str(row, c));
+    if (t.num(row, 'damage_type') === 10) {
+      const proc = t.num(row, 'mastery_proc_threshold');
+      return Number.isFinite(proc) ? (yes('mastery_proc') ? 0.5 : 1) * (1 + chance(proc)) : null;
+    }
+    const multiplier = t.num(row, 'crit_damage') - t.num(row, 'crit_damage_defense');
+    const threshold = t.num(row, 'crit_threshold') - t.num(row, 'crit_defense');
+    if (!(multiplier >= 1) || !Number.isFinite(threshold)) return null;
+    const crit = t.at.is_crit === undefined ? this.t('hits').num(hit, 'crit') === 1 : yes('is_crit');
+    return (crit ? 1 / multiplier : 1) * (1 + chance(threshold) * (multiplier - 1));
+  }
+
+  /** Arena score with crits at their average, by the logger's rule. Null when the log cannot give one. */
+  normalizedScore(run: number, useStored = true): number | null {
+    const details = this.doc.score_details;
+    const stored = Number(details?.normalized?.value);
+    if (useStored && stored > 0 && (details.run ?? run) === run) return stored;
+    const hits = this.t('hits'), seen = new Set<string>();
+    const deadline = (details?.run ?? run) === run ? Number(details?.deadline_ms) : NaN;
+    let total = 0, known = 0;
+    for (const r of this.runRows('hits', run)) {
+      const damage = hits.num(r, 'damage'), id = hits.str(r, 'dmg_inc');
+      if (!(damage > 0) || hits.str(r, 'target') !== 'enemy:400069' || (deadline > 0 && !(hits.num(r, 'time_ms') < deadline))) continue;
+      if (id && (hits.num(r, 'counted') === 0 || seen.has(id))) continue;
+      if (id) seen.add(id);
+      const factor = this.luckFactor(r);
+      if (factor != null) known++;
+      total += damage * (factor ?? 1);
+    }
+    return known ? Math.floor(Math.round(total) / 5000) : null;
+  }
+
   /** The skill's own multiplier, when base damage is ATK × multiplier. */
   multiplier(hit: Row): number | null {
     const f = this.factors(hit);

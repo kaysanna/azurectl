@@ -28,7 +28,13 @@
 
   let kinds = $state<Record<EventKind, boolean>>({ hit: true, cast: true, buff: false, effect: false, swap: false, break: false, energy: false, hp: false, defense: false });
   let hero = $state(''), skill = $state(''), element = $state(''), damageType = $state(''), target = $state(''), query = $state('');
-  let open = $state.raw(new Set<number>());
+  /** The event shown beside the list. */
+  let selected = $state.raw<LogEvent | null>(null);
+  let pins = $state.raw<LogEvent[]>([]);
+  let split: HTMLDivElement | undefined = $state();
+  /** Share of the split that the list takes, in percent. */
+  let share = $state(Number(localStorage.getItem('logSplit')) || 48);
+  let list: { reveal: (i: number) => void } | undefined = $state();
   let shown = $state<Record<string, boolean>>({ damage: true });
   let picker: HTMLInputElement | undefined = $state();
   let searchEl: HTMLInputElement | undefined = $state();
@@ -56,13 +62,14 @@
     const dealt = hits.filter((e) => e.hero && e.damage > 0);
     const damage = t.num(row, 'hero_damage') || dealt.reduce((s, e) => s + e.damage, 0);
     const seconds = t.num(row, 'active_s') || Math.max(1, ...dealt.map((e) => e.time));
-    return { damage, seconds, dps: t.num(row, 'dps') || damage / seconds, score: t.num(row, 'encounter_score') || t.num(row, 'score') || 0, party: t.str(row, 'party').split('; ').filter(Boolean).join(', ') };
+    return { damage, seconds, dps: t.num(row, 'dps') || damage / seconds, score: t.num(row, 'encounter_score') || t.num(row, 'score') || 0, normalized: log.normalizedScore(run), party: t.str(row, 'party').split('; ').filter(Boolean).join(', ') };
   });
   const filtering = $derived(!!(hero || skill || element || damageType || target || query.trim()));
   const picked = $derived(matching.filter((e) => e.kind === 'hit' && e.hero && e.damage > 0));
   const pickedDamage = $derived(picked.reduce((s, e) => s + e.damage, 0));
   const resetKey = $derived(`${path}|${run}|${hero}|${skill}|${element}|${damageType}|${target}|${query}|${Object.values(kinds).join()}`);
-  $effect(() => { resetKey; open = new Set(); });
+  const two = $derived(!!selected || pins.length > 0);
+  const at = $derived(selected ? visible.indexOf(selected) : -1);
   $effect(() => { if (skill && !skills.includes(skill)) skill = ''; });
 
   const days = $derived.by(() => {
@@ -78,7 +85,7 @@
   onMount(refresh);
 
   function clearFilters() { hero = skill = element = damageType = target = query = ''; }
-  function choose(n: number) { run = n; clearFilters(); events = log!.events(n); }
+  function choose(n: number) { run = n; clearFilters(); selected = null; pins = []; events = log!.events(n); }
 
   async function load(name: string, id: string, read: () => Promise<ArrayBuffer>) {
     const mine = ++request;
@@ -94,6 +101,8 @@
       log = next;
       run = main;
       clearFilters();
+      selected = null;
+      pins = [];
       events = list;
       title = name;
       path = id;
@@ -120,19 +129,62 @@
     await api.setLogsFolder(dir).catch((e) => (error = String(e)));
     refresh();
   }
-  function toggle(i: number) {
-    const next = new Set(open);
-    if (!next.delete(i)) next.add(i);
-    open = next;
+  function step(by: number) {
+    // A pinned event can be filtered out of the list: go on from its time.
+    let from = at;
+    if (from < 0) { const next = visible.findIndex((e) => e.time >= selected!.time); from = next < 0 ? visible.length : by > 0 ? next - 1 : next; }
+    const i = Math.min(visible.length - 1, Math.max(0, from + by));
+    if (!visible[i]) return;
+    selected = visible[i];
+    list?.reveal(i);
+  }
+  function pin(e: LogEvent) {
+    pins = pins.includes(e) ? pins.filter((p) => p !== e) : [...pins, e].sort((a, b) => a.time - b.time);
+  }
+  function showPinned(e: LogEvent) {
+    selected = e;
+    const i = visible.indexOf(e);
+    if (i >= 0) list?.reveal(i);
+  }
+  function resize(to: number) {
+    share = Math.min(75, Math.max(25, to));
+    localStorage.setItem('logSplit', String(Math.round(share)));
+  }
+  function drag(e: PointerEvent) {
+    const bar = e.currentTarget as HTMLElement, box = split!.getBoundingClientRect();
+    const stacked = getComputedStyle(split!).flexDirection === 'column';
+    e.preventDefault();
+    bar.setPointerCapture(e.pointerId);
+    const move = (m: PointerEvent) => resize((stacked ? (m.clientY - box.top) / box.height : (m.clientX - box.left) / box.width) * 100);
+    const stop = () => { bar.removeEventListener('pointermove', move); bar.removeEventListener('lostpointercapture', stop); };
+    bar.addEventListener('pointermove', move);
+    bar.addEventListener('lostpointercapture', stop);
   }
   function onkey(e: KeyboardEvent) {
     if (!active) return;
     if (e.ctrlKey && e.key.toLowerCase() === 'f' && tab === 'log') { e.preventDefault(); searchEl?.focus(); searchEl?.select(); }
     else if (e.key === 'F5') { e.preventDefault(); refresh(); }
+    else if (tab === 'log' && selected && !(e.target as HTMLElement).closest('input, select')) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); step(e.key === 'ArrowDown' ? 1 : -1); }
+      else if (e.key === 'Escape') selected = null;
+      else if (e.key.toLowerCase() === 'p' && !e.ctrlKey) pin(selected);
+    }
   }
 </script>
 
 <svelte:window onkeydown={onkey} />
+
+{#snippet line(e: LogEvent, onclick: () => void)}
+  {@const m = e.kind === 'hit' ? log!.multiplier(e.row) : null}
+  <button class="event k-{e.kind}" class:open={e === selected} aria-pressed={e === selected} {onclick}>
+    <span class="time">{clock(e.time)}</span><span class="type">{e.type}</span>
+    <span class="desc"><span class="what">{e.actor}{#if e.hero && e.hero !== e.actor && !e.actor.startsWith(e.hero)}{' '}<small>({e.hero})</small>{/if} / {e.text}{m == null ? '' : ` [${pct(m, 2)}]`}</span>{#if e.kind === 'hit'}<span class="dmg"><span class="label">{'- Dmg: '}</span><b class:crit={e.crit}>{fmt(e.damage)}</b>{#if e.crit}{' '}<small class="crit">CRIT</small>{/if}</span>{/if}</span>
+    {#if e.element}<span class="tag">{e.element}</span>{/if}
+    {#if pins.includes(e)}<span class="pinned" title="Pinned"><Icon name="pin" size={12} /></span>{/if}
+    <span class="arrow">▶</span>
+  </button>
+{/snippet}
+
 <input type="file" accept=".json" hidden bind:this={picker} onchange={(e) => { const f = e.currentTarget.files?.[0]; if (f) load(f.name, f.name, () => f.arrayBuffer()); e.currentTarget.value = ''; }} />
 
 <div class="logs">
@@ -183,27 +235,50 @@
       <header class="top">
         <div class="tabs" role="tablist">{#each tabs as [k, label] (k)}<button role="tab" aria-selected={tab === k} class:on={tab === k} onclick={() => (tab = k)}>{label}</button>{/each}</div>
         <div class="stats" title={title}>
-          {#if summary}<b class="wide-only">{summary.party || title}</b>{#if summary.score}<span>Score {fmt(summary.score)}</span>{/if}<span class="wide-only">{fmt(summary.damage)} dmg</span><span>{fmt(summary.dps)} DPS</span><span>{fmt(summary.seconds, 1)}s</span>{/if}
+          {#if summary}<b class="wide-only">{summary.party || title}</b>{#if summary.score}<span title={summary.normalized == null ? 'Actual score' : `Crits at their average. Actual score ${fmt(summary.score)}`}>Score {fmt(summary.normalized ?? summary.score)}{#if summary.normalized != null}<span class="wide-only">{' '}({fmt(summary.score)} actual)</span>{/if}</span>{/if}<span class="wide-only">{fmt(summary.damage)} dmg</span><span>{fmt(summary.dps)} DPS</span><span>{fmt(summary.seconds, 1)}s</span>{/if}
         </div>
       </header>
       {#if tab === 'log'}
+        <div class="split" class:two bind:this={split}>
+        <div class="left" style:flex-basis={two ? `${share}%` : null}>
         {#if visible.length}
-          <VirtualRows count={visible.length} height={28} {open} {resetKey}>
+          <VirtualRows bind:this={list} count={visible.length} height={28} {resetKey}>
             {#snippet row(i)}
               {@const e = visible[i]}
               {#if e}
-                {@const m = e.kind === 'hit' ? log!.multiplier(e.row) : null}
-                <button class="event k-{e.kind}" class:open={open.has(i)} aria-expanded={open.has(i)} onclick={() => toggle(i)}>
-                  <span class="time">{clock(e.time)}</span><span class="type">{e.type}</span>
-                  <span class="desc">{e.actor}{#if e.hero && e.hero !== e.actor && !e.actor.startsWith(e.hero)}{' '}<small>({e.hero})</small>{/if} / {e.text}{m == null ? '' : ` [${pct(m, 2)}]`}{#if e.kind === 'hit'}{' - Dmg: '}<b class:crit={e.crit}>{fmt(e.damage)}</b>{#if e.crit}{' '}<small class="crit">CRIT</small>{/if}{/if}</span>
-                  {#if e.element}<span class="tag">{e.element}</span>{/if}
-                  <span class="arrow">▶</span>
-                </button>
+                {@render line(e, () => (selected = e === selected ? null : e))}
               {/if}
             {/snippet}
-            {#snippet body(i)}{#if visible[i]}<LogHit log={log!} event={visible[i]} {run} {shown} />{/if}{/snippet}
           </VirtualRows>
         {:else}<div class="placeholder">No events for these filters.</div>{/if}
+        </div>
+        {#if two}
+          <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+          <div class="divider" role="separator" tabindex="0" aria-label="Resize the two halves" aria-valuenow={Math.round(share)} aria-valuemin="25" aria-valuemax="75"
+            title="Drag to resize, double-click to reset" onpointerdown={drag} ondblclick={() => resize(48)}
+            onkeydown={(e) => { if (e.key === 'ArrowLeft') resize(share - 2); else if (e.key === 'ArrowRight') resize(share + 2); }}></div>
+          <section class="detail" aria-label="Event details">
+            {#if pins.length}
+              <div class="pins">
+                <header><span>Pinned ({pins.length})</span><button class="icon-btn" onclick={() => (pins = [])} aria-label="Unpin all" title="Unpin all"><Icon name="x" size={14} /></button></header>
+                {#each pins as e (e)}
+                  <div class="pin">{@render line(e, () => showPinned(e))}<button class="icon-btn" onclick={() => pin(e)} aria-label="Unpin" title="Unpin"><Icon name="x" size={12} /></button></div>
+                {/each}
+              </div>
+            {/if}
+            {#if selected}
+              <header>
+                <button class="icon-btn up" onclick={() => step(-1)} disabled={at === 0 || !visible.length} aria-label="Previous event" title="Previous (↑)"><Icon name="down" size={14} /></button>
+                <button class="icon-btn" onclick={() => step(1)} disabled={at === visible.length - 1} aria-label="Next event" title="Next (↓)"><Icon name="down" size={14} /></button>
+                <span>{clock(selected.time)} · {selected.actor} / {selected.text}{#if selected.kind === 'hit'}{' '}<b>{fmt(selected.damage)}</b>{/if}</span>
+                <button class="icon-btn" class:on={pins.includes(selected)} aria-pressed={pins.includes(selected)} onclick={() => pin(selected!)} aria-label="Pin" title="Pin (P)"><Icon name="pin" size={14} /></button>
+                <button class="icon-btn" onclick={() => (selected = null)} aria-label="Close details" title="Close (Esc)"><Icon name="x" size={14} /></button>
+              </header>
+              <div class="scroll"><LogHit {log} event={selected} {run} {shown} /></div>
+            {/if}
+          </section>
+        {/if}
+        </div>
       {:else if tab === 'analytics'}<LogAnalytics {log} {run} events={matching} all={events} seconds={summary?.seconds ?? 1} />
       {:else if tab === 'team'}<LogTeam {log} {run} />
       {:else}<LogTables {log} />{/if}
@@ -245,9 +320,40 @@
 
   .event { display: flex; align-items: center; gap: 10px; width: 100%; height: 100%; padding: 0 12px; font-size: 12px; text-align: left; color: var(--muted); background: var(--log-row); border: 0; border-bottom: 1px solid var(--log-line); }
   .event:hover, .event.open { background: var(--log-head); }
+  .event.open { box-shadow: inset 3px 0 0 var(--accent); }
+  .split { flex: 1; display: flex; min-width: 0; min-height: 0; }
+  .divider { flex: none; width: 7px; cursor: col-resize; background: var(--log-head); border: 0 solid var(--log-line); touch-action: none; }
+  @media (max-width: 1180px) {
+    .split.two { flex-direction: column; }
+    .divider { width: auto; height: 7px; cursor: row-resize; }
+  }
+  .left { flex: 1 1 auto; display: flex; min-width: 0; min-height: 0; }
+  .two .left { flex: 0 0 48%; }
+  .divider:hover, .divider:focus-visible, .divider:active { background: var(--accent); outline: none; }
+  .pins { flex: none; max-height: 40%; overflow-y: auto; border-bottom: 1px solid var(--log-line); }
+  .pins header { position: sticky; top: 0; z-index: 1; }
+  .pin { display: flex; height: 28px; background: var(--log-row); }
+  .pin .event { flex: 1; min-width: 0; }
+  .pin .icon-btn { width: 28px; height: 28px; padding: 0; }
+  .pin .pinned { display: none; }
+  .pinned { flex: none; display: flex; color: var(--accent); }
+  .detail .icon-btn.on { color: var(--accent); }
+  .detail { flex: 1 1 0; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .detail header { display: flex; align-items: center; gap: 4px; flex: none; height: 34px; padding: 0 8px; font-size: 12px; color: var(--muted); background: var(--log-head); }
+  .detail header span { flex: 1; min-width: 0; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .detail header b { color: var(--glass-page-fg); }
+  .detail header .up :global(svg) { transform: rotate(180deg); }
+  .detail .scroll { flex: 1; min-height: 0; overflow: auto; }
+  .two .type { width: 74px; text-align: left; }
+  .two .time { width: 48px; }
+  .two .dmg { margin-left: auto; }
+  .two .event { gap: 6px; }
+  .two .tag, .two .arrow, .two .label { display: none; }
   .time { flex: none; width: 56px; font-variant-numeric: tabular-nums; }
   .type { flex: none; width: 92px; font-weight: 600; text-align: center; color: var(--glass-page-fg); }
-  .desc { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .desc { flex: 1; display: flex; gap: 4px; min-width: 0; white-space: nowrap; }
+  .what { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .dmg { flex: none; }
   .desc b { color: var(--glass-page-fg); font-variant-numeric: tabular-nums; }
   .desc small { font-size: 11px; opacity: 0.8; }
   .desc .crit { color: var(--warn); }
@@ -257,7 +363,7 @@
   :global(html[data-theme='light']) .k-cast .type { color: #1f6fb2; }
   :global(html[data-theme='light']) .k-break .type { color: #b34a12; }
   .tag { flex: none; font-size: 11px; }
-  .arrow { flex: none; font-size: 9px; transition: transform 120ms ease; }
-  .open .arrow { transform: rotate(90deg); }
+  .arrow { flex: none; font-size: 9px; }
+  .open .arrow { color: var(--accent); }
   .view .placeholder { margin: auto; }
 </style>

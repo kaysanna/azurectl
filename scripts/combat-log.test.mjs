@@ -106,3 +106,16 @@ test('two summons with one name are one row, each hit matched to its own summon'
   assert.equal(rows.length, 1);
   assert.deepEqual([rows[0].holder, rows[0].hits, rows[0].damage, rows[0].uptime], ["Luruka's summon", 2, 20, 0.1]);
 });
+
+test('the normalized score averages crits, and the stored one wins', () => {
+  const arena = structuredClone(doc);
+  const row = (id, damage) => ({run: 1, time_ms: 5, target: 'enemy:400069', damage, client_calc_id: id, dmg_inc: id, counted: 1});
+  arena.tables.hits = table(row('a', 20000), row('b', 10000), row('b', 10000), {...row('c', 9000), counted: 0}, {...row('d', 9000), time_ms: 99});
+  const factors = (calc_id, is_crit) => ({calc_id, damage_type: 1, is_crit, crit_damage: 2, crit_damage_defense: 0, crit_threshold: 5000, crit_defense: 0});
+  arena.tables.hit_factors = table(factors('a', 1), factors('b', 0), factors('c', 0), factors('d', 0));
+  arena.score_details = {run: 1, deadline_ms: 50};
+  assert.equal(new CombatLog(arena, names).normalizedScore(1), 6);
+  arena.score_details.normalized = {value: 7};
+  assert.equal(new CombatLog(arena, names).normalizedScore(1), 7);
+  assert.equal(new CombatLog({tables: {hits: arena.tables.hits}}, names).normalizedScore(1), null);
+});
