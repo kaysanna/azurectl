@@ -15,6 +15,7 @@
   import NaturePicker from '$lib/NaturePicker.svelte';
   import Settings from '$lib/Settings.svelte';
   import LoadoutImport from '$lib/LoadoutImport.svelte';
+  import LogViewer from '$lib/LogViewer.svelte';
   import { prefs, applyTheme, reloadArtwork } from '$lib/prefs.svelte';
 
   // ── connection ──
@@ -55,7 +56,8 @@
   let showImport = $state(false);
   let activity = $state<{ time: string; uid: number; command: string; ok: boolean; output: string; via: string }[]>([]);
   let upd = $state<UpdateStatus>({ phase: 'idle', text: '', version: null, progress: 0 });
-  let view = $state<'workspace' | 'settings'>('workspace');
+  let view = $state<'workspace' | 'logs' | 'settings'>('workspace');
+  let logsOpened = $state(false);
   let backdrop: { next: () => void } | undefined = $state();
   let searchEl: HTMLInputElement | undefined = $state();
 
@@ -343,7 +345,7 @@
   }
 
   function onkey(e: KeyboardEvent) {
-    if (view === 'settings') return;
+    if (view !== 'workspace') return;
     if (showImport) {
       if (e.key === 'Escape' && !busy) showImport = false;
       return;
@@ -443,6 +445,7 @@
           </button>
         {/each}
         <button disabled={!conn || !player || busy || connecting} onclick={() => (showImport = true)}><Icon name="folder" /> Import loadout</button>
+        <button class:on={view === 'logs'} onclick={() => { view = 'logs'; logsOpened = true; }} aria-current={view === 'logs' ? 'page' : undefined}><Icon name="book" /> Combat logs</button>
       </nav>
       <div class="grow"></div>
       <div class="side-foot">
@@ -457,11 +460,15 @@
       </div>
     </aside>
 
+    <!-- Stays mounted, so an open log survives a look at another section. -->
+    {#if logsOpened}
+      <main class="main settings-main" hidden={view !== 'logs'}><LogViewer root={conn?.server ?? rootInput} active={view === 'logs'} /></main>
+    {/if}
     {#if view === 'settings'}
       <main class="main settings-main">
         <Settings {version} {upd} onnext={() => backdrop?.next()} />
       </main>
-    {:else}
+    {:else if view === 'workspace'}
     <main class="main">
       <section class="connect panel liquid-glass" use:glass={{ blurRadius: 9 }}>
         <label class="search folder">

@@ -92,7 +92,8 @@ input, textarea, pre { user-select: text; }
 
 .main { display: grid; grid-template-rows: auto 1fr; gap: 14px; min-height: 0; min-width: 0; }
 
-.settings-main { grid-template-rows: 1fr; }
+.settings-main { grid-template-rows: minmax(0, 1fr); }
+.main[hidden] { display: none; }
 .side-foot .nav { margin: 2px -4px 0; }
 .connect { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
 .connect .folder { flex: 1; min-width: 0; }

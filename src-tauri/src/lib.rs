@@ -1,6 +1,7 @@
 //! AzureCTL back end: checkout discovery, account listing, CTL delivery and self-update.
 
 mod ctl;
+mod logs;
 mod save;
 mod selfupdate;
 
@@ -26,13 +27,17 @@ fn saved_root() -> Option<String> {
 }
 
 fn save_root(root: &str) -> Result<(), String> {
+    save_setting("root", root)
+}
+
+fn save_setting(key: &str, value: &str) -> Result<(), String> {
     let path = settings_path();
     let mut v: serde_json::Value = std::fs::read_to_string(&path)
         .ok()
         .and_then(|t| serde_json::from_str(t.trim_start_matches('\u{feff}')).ok())
         .filter(|v: &serde_json::Value| v.is_object())
         .unwrap_or_else(|| serde_json::json!({}));
-    v["root"] = serde_json::Value::String(root.to_string());
+    v[key] = serde_json::Value::String(value.to_string());
     std::fs::create_dir_all(path.parent().unwrap()).map_err(|e| e.to_string())?;
     std::fs::write(&path, v.to_string()).map_err(|e| e.to_string())
 }
@@ -90,6 +95,34 @@ async fn live_status(root: String) -> bool {
 #[tauri::command]
 async fn run_ctl(root: String, player: u32, args: Vec<String>) -> Result<ctl::CtlResult, String> {
     tauri::async_runtime::spawn_blocking(move || ctl::Checkout::resolve(&root)?.run(player, &args))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+fn logs_folder() -> Option<String> {
+    let text = std::fs::read_to_string(settings_path()).ok()?;
+    let v: serde_json::Value = serde_json::from_str(text.trim_start_matches('\u{feff}')).ok()?;
+    v["logs"].as_str().filter(|s| std::path::Path::new(s).is_dir()).map(String::from)
+}
+
+#[tauri::command]
+fn set_logs_folder(folder: String) -> Result<(), String> {
+    save_setting("logs", &folder)
+}
+
+#[tauri::command]
+async fn list_logs(root: String) -> Result<Vec<logs::LogFile>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let launcher = PathBuf::from(std::env::var("APPDATA").unwrap_or_default()).join("com.kaysanlauncher.app").join("config.json");
+        logs::list(&root, logs_folder(), &launcher)
+    })
+    .await
+    .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn read_log(path: String) -> Result<tauri::ipc::Response, String> {
+    tauri::async_runtime::spawn_blocking(move || logs::read(&path).map(tauri::ipc::Response::new))
         .await
         .map_err(|e| e.to_string())?
 }
@@ -174,6 +207,9 @@ pub fn run() {
             connect,
             live_status,
             run_ctl,
+            list_logs,
+            read_log,
+            set_logs_folder,
             list_backgrounds,
             open_backgrounds_folder,
             self_update_status,

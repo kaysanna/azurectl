@@ -11,12 +11,16 @@ export interface CtlResult { ok: boolean; output: string; error: string; via: 'l
 export interface UpdateStatus { phase: string; text: string; version: string | null; progress: number }
 export interface LaunchInfo { version: string; root: string | null }
 export interface Background { path: string; name: string }
+export interface LogFile { path: string; name: string; group: string; modified: number }
 
 const real = {
   launchInfo: () => invoke<LaunchInfo>('launch_info'),
   connect: (root: string) => invoke<Connection>('connect', { root }),
   liveStatus: (root: string) => invoke<boolean>('live_status', { root }),
   run: (root: string, player: number, args: string[]) => invoke<CtlResult>('run_ctl', { root, player, args }),
+  listLogs: (root: string) => invoke<LogFile[]>('list_logs', { root }),
+  readLog: (path: string) => invoke<ArrayBuffer>('read_log', { path }),
+  setLogsFolder: (folder: string) => invoke<void>('set_logs_folder', { folder }),
   listBackgrounds: () => invoke<Background[]>('list_backgrounds'),
   openBackgroundsFolder: () => invoke<void>('open_backgrounds_folder'),
   updateStatus: () => invoke<UpdateStatus>('self_update_status'),
@@ -64,6 +68,9 @@ const mock: typeof real = {
     if (args.includes('level') && Number(args.at(-1)) > 100) return { ok: false, output: '', error: 'InvalidArguments: level exceeds the official cap (100).', via: 'live' };
     return { ok: true, output: `OK ${key}`, error: '', via: 'live' };
   },
+  listLogs: async () => [],
+  readLog: async () => { throw new Error('Use Open a log in the browser preview.'); },
+  setLogsFolder: async () => {},
   listBackgrounds: async () => [],
   openBackgroundsFolder: async () => {},
   updateStatus: async () => ({ phase: 'current', text: 'AzureCTL is up to date', version: null, progress: 0 }),
